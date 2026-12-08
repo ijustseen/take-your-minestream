@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Minecraft 26.4** — Fabric (`tysc-…+26.4.jar`, Fabric API 0.169.2+26.4, Fabric Loader 0.20.0+, Mod Menu 22, Java 25, Loom 1.19). GUI и динамические текстуры переведены на API 26.4. Gradle 9.8, сборка запускается на JDK 25
 - **Forge 1.20.1** — same client features as Fabric on that version (`tysc-…+1.20.1-forge.jar`, Forge 47.3.x, Java 17)
 - **NeoForge 1.21.1** — same client features as Fabric on that version (`tysc-…+1.21.1-neoforge.jar`, NeoForge 21.1.x, Java 21)
 

@@ -15,7 +15,7 @@ Live chat from **Twitch, YouTube, Kick & TikTok** in Minecraft — as 3D billboa
 
 | Loader | Minecraft |
 |--------|-----------|
-| **Fabric** | 1.20.1, 1.21, 1.21.1, 1.21.4, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.2, 26.3 |
+| **Fabric** | 1.20.1, 1.21, 1.21.1, 1.21.4, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.2, 26.3, 26.4 |
 | **Forge** | 1.20.1 |
 | **NeoForge** | 1.21.1 |
 

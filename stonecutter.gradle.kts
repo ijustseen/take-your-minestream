@@ -133,12 +133,12 @@ stonecutter parameters {
             replace("MutableText ", "MutableComponent ")
 
             // Screen / widget API
-            replace("public void render(DrawContext context, int mouseX, int mouseY, float delta)", "public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)")
+            replace("public void render(DrawContext context, int mouseX, int mouseY, float delta) {", "public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {")
             replace("public void render(DrawContext context, Font textRenderer, int mouseX, int mouseY)", "public void extractRenderState(GuiGraphicsExtractor context, Font textRenderer, int mouseX, int mouseY)")
+            replace("public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {", "public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {")
             replace("public boolean shouldPause()", "public boolean isPauseScreen()")
-            replace("public void renderBackground(", "public void extractBackground(")
-            replace("super.renderBackground(", "super.extractBackground(")
             replace("super.render(context, mouseX, mouseY, delta)", "super.extractRenderState(context, mouseX, mouseY, delta)")
+            replace("super.renderBackground(context, mouseX, mouseY, delta)", "super.extractBackground(context, mouseX, mouseY, delta)")
             replace(".renderWidget(", ".extractWidgetRenderState(")
             replace("addDrawableChild", "addRenderableWidget")
             replace(".dimensions(", ".bounds(")
@@ -225,6 +225,7 @@ stonecutter parameters {
             replace("getCurrentServerEntry()", "getCurrentServer()")
             replace("Category.create(", "Category.register(")
             replace("for (Element child", "for (GuiEventListener child")
+            replace("MathHelper.clamp(", "Mth.clamp(")
             replace("MathHelper.", "Mth.")
             replace("getEyePos()", "getEyePosition()")
             replace("getRotationVec(", "getViewVector(")
@@ -237,6 +238,7 @@ stonecutter parameters {
             replace("ArrayList<ButtonWidget>", "ArrayList<Button>")
             replace("public static Text ", "public static Component ")
             replace("ServerInfo ", "ServerData ")
+            replace("return new NativeImageBackedTexture(() -> debugName, image);", "return new DynamicTexture(() -> debugName, image);")
             replace("NativeImageBackedTexture", "DynamicTexture")
             replace("new NativeImageBackedTexture(", "new DynamicTexture(")
             replace("WorldSavePath", "LevelResource")
@@ -252,7 +254,13 @@ stonecutter parameters {
             replace("client.options.getFov().getValue()", "client.options.fov().get()")
             replace(".dotProduct(", ".dot(")
             replace("Minecraft.getInstance().world", "Minecraft.getInstance().level")
-            replace("net.minecraft.client.texture.AbstractTexture", "net.minecraft.client.renderer.texture.AbstractTexture")
+            replace(
+                "net.minecraft.client.texture.AbstractTexture tex = client.getTextureManager().getTexture(existing);",
+                "net.minecraft.client.renderer.texture.AbstractTexture tex = client.getTextureManager().getTexture(existing);"
+            )
+            replace("client.getTextureManager().registerTexture(textureId, texture);", "client.getTextureManager().register(textureId, texture);")
+            replace("client.getTextureManager().registerTexture(frameId, frameTexture);", "client.getTextureManager().register(frameId, frameTexture);")
+            replace("client.getTextureManager().registerTexture(id, texture);", "client.getTextureManager().register(id, texture);")
             replace("getTextureManager().registerTexture(", "getTextureManager().register(")
             replace(".destroyTexture(", ".release(")
             replace(".setColorArgb(", ".setPixel(")
@@ -346,6 +354,61 @@ stonecutter parameters {
             replace("click.button() == 0", "click.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT")
             replace("if (button != 0)", "if (button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT)")
         }
+        string(eval(current.version, ">= 26.4")) {
+            // Chained off the 26.1 swaps. `from` is the 26.1 result, so older versions are left alone.
+            replace("net.minecraft.client.renderer.RenderPipelines", "net.minecraft.client.gui.GuiPipeline")
+            replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
+
+            replace(
+                "public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {",
+                "public void extractRenderState(GuiGraphicsExtractor context) {\n        int mouseX = context.mouseX();\n        int mouseY = context.mouseY();\n        float delta = context.partialTicks();"
+            )
+            replace(
+                "public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {",
+                "public void extractBackground(GuiGraphicsExtractor context) {\n        int mouseX = context.mouseX();\n        int mouseY = context.mouseY();\n        float delta = context.partialTicks();"
+            )
+            replace("super.extractRenderState(context, mouseX, mouseY, delta)", "super.extractRenderState(context)")
+            replace("widget.extractRenderState(context, mouseX, mouseY, delta)", "widget.extractRenderState(context)")
+            replace("row.field.extractRenderState(context, mouseX, mouseY, delta)", "row.field.extractRenderState(context)")
+            replace("super.extractBackground(context, mouseX, mouseY, delta)", "super.extractBackground(context)")
+            replace(
+                "net.minecraft.client.renderer.texture.AbstractTexture tex = client.getTextureManager().getTexture(existing);",
+                "net.minecraft.client.renderer.texture.TextureHandle tex = client.getTextureManager().getTexture(existing);"
+            )
+
+            // AbstractWidget.visible is protected. row.visible() and .visibleWhen stay as written.
+            replace(".visible = false", ".setVisible(false)")
+            replace(".visible = true", ".setVisible(true)")
+            replace(".visible = visible", ".setVisible(visible)")
+            replace(".visible)", ".isVisible())")
+            replace(".visible &&", ".isVisible() &&")
+            replace(".visible ||", ".isVisible() ||")
+            replace("hexField.visible;", "hexField.isVisible();")
+            replace("field.visible;", "field.isVisible();")
+
+            replace("Mth.clamp(", "Math.clamp(")
+
+            replace("net.minecraft.client.renderer.texture.DynamicTexture", "net.minecraft.client.renderer.texture.TextureResources")
+            replace("DynamicTexture", "TextureResources")
+            replace("new DynamicTexture(", "TextureResources.from2dImage(")
+            replace(
+                "return new DynamicTexture(() -> debugName, image);",
+                "TextureResources created = TextureResources.from2dImage(() -> debugName, image);\n        image.close();\n        return created;"
+            )
+            replace("texture.upload();", "image.close(); // panel-pixels")
+            replace(
+                "client.getTextureManager().register(textureId, texture);",
+                "client.getTextureManager().registerProvider(textureId, new net.minecraft.client.renderer.texture.ExternalTextureProvider(texture));"
+            )
+            replace(
+                "client.getTextureManager().register(frameId, frameTexture);",
+                "client.getTextureManager().registerProvider(frameId, new net.minecraft.client.renderer.texture.ExternalTextureProvider(frameTexture));"
+            )
+            replace(
+                "client.getTextureManager().register(id, texture);",
+                "client.getTextureManager().registerProvider(id, new net.minecraft.client.renderer.texture.ExternalTextureProvider(texture));"
+            )
+        }
     }
 }
 
@@ -356,7 +419,7 @@ val publishOrder = buildList {
         addAll(listOf(
             "fabric:1.20.1", "fabric:1.21", "fabric:1.21.1", "fabric:1.21.4",
             "fabric:1.21.8", "fabric:1.21.10", "fabric:1.21.11",
-            "fabric:26.1", "fabric:26.2", "fabric:26.3",
+            "fabric:26.1", "fabric:26.2", "fabric:26.3", "fabric:26.4",
         ))
     }
     if ("forge" in activeLoaders) add("forge:1.20.1")

@@ -36,7 +36,9 @@ stonecutter {
         if (wantFabric) {
             branch("fabric") {
                 fun add(version: String) {
-                    val buildscript = if (sc.eval(version, ">= 26.3")) {
+                    val buildscript = if (sc.eval(version, ">= 26.4")) {
+                        "build-fabric-26.4.gradle.kts"
+                    } else if (sc.eval(version, ">= 26.3")) {
                         "build-fabric-26.3.gradle.kts"
                     } else if (sc.eval(version, ">= 26.1")) {
                         "build-fabric-unobfuscated.gradle.kts"
@@ -47,7 +49,7 @@ stonecutter {
                     }
                     version(version).buildscript(buildscript)
                 }
-                for (v in listOf("1.20.1", "1.21", "1.21.1", "1.21.4", "1.21.8", "1.21.10", "1.21.11", "26.1", "26.2", "26.3")) {
+                for (v in listOf("1.20.1", "1.21", "1.21.1", "1.21.4", "1.21.8", "1.21.10", "1.21.11", "26.1", "26.2", "26.3", "26.4")) {
                     add(v)
                 }
             }

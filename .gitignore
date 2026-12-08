@@ -38,6 +38,10 @@ run/
 run-forge/
 run-neoforge/
 
+# another repo
+
+multi-loader-mod-template/
+
 # java
 
 hs_err_*.log

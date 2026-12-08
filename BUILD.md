@@ -19,11 +19,11 @@ Fabric Loom и Architectury Loom **нельзя** remap’ить в одном G
 
 | Лоадер | Версии Minecraft |
 |--------|------------------|
-| **Fabric** | 1.20.1, 1.21, 1.21.1, 1.21.4, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.2, 26.3 |
+| **Fabric** | 1.20.1, 1.21, 1.21.1, 1.21.4, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.2, 26.3, 26.4 |
 | **Forge** | 1.20.1 |
 | **NeoForge** | 1.21.1 |
 
-Требования: Java 17 (1.20.1), 21 (1.21.x), 25 (26.x); Gradle 9.6+.
+Требования: Java 17 (1.20.1), 21 (1.21.x), 25 (26.x). Gradle 9.8+. Демон Gradle закреплён на JDK 25 (`gradle/gradle-daemon-jvm.properties`): оболочка может быть на 21, но JDK 25 должен быть установлен.
 
 ## Сборка JAR (по лоадерам)
 
@@ -72,6 +72,7 @@ build/libs/2.2.2/
 ./gradlew :fabric:1.20.1:runClient
 ./gradlew :fabric:1.21.11:runClient
 ./gradlew :fabric:26.3:runClient
+./gradlew :fabric:26.4:runClient
 
 ./gradlew :forge:1.20.1:runClient
 ./gradlew :neoforge:1.21.1:runClient
