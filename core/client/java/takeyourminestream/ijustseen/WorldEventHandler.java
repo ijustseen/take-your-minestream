@@ -47,6 +47,7 @@ public class WorldEventHandler {
         });
 
         hooks.onClientStopping(client -> {
+            takeyourminestream.ijustseen.integration.twitch.TwitchOAuthServer.stop();
             if (messageSpawner != null) {
                 var app = TakeYourMineStreamClient.getInstance();
                 if (app != null && app.getChatConnectionManager() != null && app.getChatConnectionManager().isConnected()) {

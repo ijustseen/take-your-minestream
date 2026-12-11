@@ -1,15 +1,28 @@
 package takeyourminestream.ijustseen.input;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import takeyourminestream.ijustseen.TakeYourMineStreamClient;
+import takeyourminestream.ijustseen.config.MessageSpawnMode;
+import takeyourminestream.ijustseen.config.ModConfig;
+import takeyourminestream.ijustseen.integration.chat.ChatPlatform;
 import takeyourminestream.ijustseen.interfaces.IChatConnectionManager;
+import takeyourminestream.ijustseen.messages.Message;
+import takeyourminestream.ijustseen.messages.MessageAuthorMeta;
+import takeyourminestream.ijustseen.messages.MessageClickHandler;
 import takeyourminestream.ijustseen.messages.MessageSpawner;
+import takeyourminestream.ijustseen.messages.PinnedMessageStore;
 import takeyourminestream.ijustseen.platform.ClientHooks;
 import takeyourminestream.ijustseen.ui.screen.MessageHistoryScreen;
 import takeyourminestream.ijustseen.ui.screen.ModConfigScreen;
+import takeyourminestream.ijustseen.ui.screen.TwitchBanBookScreen;
+import takeyourminestream.ijustseen.utils.HudOverlayCompat;
 import takeyourminestream.ijustseen.utils.Logger;
+
+import java.util.ArrayList;
 
 /** Keybindings для NeoForge 1.21.1 (категория — String, хуки через ClientHooks). */
 public class KeyBindingManager {
@@ -19,6 +32,7 @@ public class KeyBindingManager {
     private KeyBinding openConfigScreenKeyBinding;
     private KeyBinding startAndStopMessagesKeyBinding;
     private KeyBinding openMessageHistoryKeyBinding;
+    private KeyBinding banAuthorKeyBinding;
 
     public KeyBindingManager(IChatConnectionManager chatConnectionManager, MessageSpawner messageSpawner) {
         this.chatConnectionManager = chatConnectionManager;
@@ -48,6 +62,13 @@ public class KeyBindingManager {
             KEY_CATEGORY
         ));
 
+        banAuthorKeyBinding = hooks.registerKeyBinding(new KeyBinding(
+            "key.takeyourstreamchat.banauthor",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_KP_SUBTRACT,
+            KEY_CATEGORY
+        ));
+
         hooks.onEndClientTick(client -> {
             while (openConfigScreenKeyBinding.wasPressed()) {
                 handleOpenConfigScreen();
@@ -58,7 +79,92 @@ public class KeyBindingManager {
             while (openMessageHistoryKeyBinding.wasPressed()) {
                 handleOpenMessageHistory();
             }
+            while (banAuthorKeyBinding.wasPressed()) {
+                handleBanTargetedAuthor();
+            }
         });
+    }
+
+    private void handleBanTargetedAuthor() {
+        try {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client == null || client.player == null || client.world == null || client.currentScreen != null) {
+                return;
+            }
+            if (ModConfig.getMESSAGE_SPAWN_MODE() == MessageSpawnMode.HUD_WIDGET) {
+                return;
+            }
+            MessageSpawner spawner = this.messageSpawner != null
+                ? this.messageSpawner
+                : TakeYourMineStreamClient.getStaticMessageSpawner();
+            if (spawner == null) {
+                return;
+            }
+            var lifecycle = spawner.getLifecycleManager();
+            if (lifecycle == null) {
+                return;
+            }
+
+            Message target = null;
+            var interactionManager = spawner.getPinnedInteractionManager();
+            if (interactionManager != null) {
+                target = interactionManager.getDraggedMessage();
+            }
+
+            if (target == null) {
+                var candidates = new ArrayList<Message>();
+                for (Message msg : lifecycle.getActiveMessages()) {
+                    if (PinnedMessageStore.belongsToCurrentWorld(msg, client)) {
+                        candidates.add(msg);
+                    }
+                }
+                MessageClickHandler.MessageHit hit = MessageClickHandler.findClosestMessageHit(
+                    client,
+                    candidates,
+                    lifecycle.getTickCounter()
+                );
+                if (hit != null) {
+                    target = hit.getMessage();
+                }
+            }
+
+            if (target == null) {
+                HudOverlayCompat.setOverlayMessage(client, Text.translatable("takeyourstreamchat.ban_book.no_target"), false);
+                return;
+            }
+
+            MessageAuthorMeta meta = resolveTwitchAuthorMeta(target);
+            if (meta == null || !meta.isTwitch()) {
+                HudOverlayCompat.setOverlayMessage(client, Text.translatable("takeyourstreamchat.ban_book.not_twitch"), false);
+                return;
+            }
+
+            if (interactionManager != null) {
+                interactionManager.cancelDrag();
+            }
+            client.setScreen(new TwitchBanBookScreen(target, meta, lifecycle));
+        } catch (Exception e) {
+            Logger.error("Failed to open Twitch ban book screen", e);
+            Logger.sendErrorToPlayer("Failed to open Twitch ban screen");
+        }
+    }
+
+    private static MessageAuthorMeta resolveTwitchAuthorMeta(Message message) {
+        MessageAuthorMeta meta = message.getAuthorMeta();
+        if (meta != null) {
+            return meta;
+        }
+        // Fallback for older pinned Twitch messages saved before metadata persistence.
+        if ("twitch".equals(message.getPlatformIconKey())) {
+            String author = message.getParsed().username();
+            if (author != null) {
+                String clean = author.replaceAll("§.", "").replaceFirst("^\\[dev\\]\\s*", "").trim();
+                if (!clean.isEmpty()) {
+                    return new MessageAuthorMeta(ChatPlatform.TWITCH, clean.toLowerCase(), clean, null, null);
+                }
+            }
+        }
+        return null;
     }
 
     private void handleOpenConfigScreen() {

@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Take Your Stream Chat — Twitch Ban &amp; OAuth Guide</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --panel-2: #1f2432;
+      --border: #2c3347;
+      --text: #e6e9f2;
+      --muted: #9aa4bf;
+      --twitch: #9146ff;
+      --twitch-soft: #bf94ff;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --parchment: #f5ebd1;
+      --parchment-border: #b89c67;
+      --ink: #1e1810;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(145,70,255,0.14), transparent 40%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(145, 70, 255, 0.2);
+      color: var(--twitch-soft);
+      border: 1px solid rgba(145, 70, 255, 0.45);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 14px 0 8px;
+      font-size: 32px;
+      line-height: 1.2;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    h2 {
+      margin: 36px 0 14px;
+      font-size: 22px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h3 {
+      margin: 20px 0 8px;
+      font-size: 16px;
+      color: var(--twitch-soft);
+    }
+    p, li { color: var(--text); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin: 16px 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .alert {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .alert.warn {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+    }
+    .alert.tip {
+      background: rgba(74, 222, 128, 0.08);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: #bbf7d0;
+    }
+    kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--panel-2);
+      border: 1px solid #434d68;
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      color: #fff;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      background: rgba(255,255,255,0.07);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #d8b4fe;
+    }
+    pre {
+      background: #0b0d13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      color: #e2e8f0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    /* Book & Quill visual mockup */
+    .book-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 18px 0 8px;
+    }
+    .book-page {
+      width: 260px;
+      min-height: 255px;
+      background: linear-gradient(180deg, #f8f0d9, var(--parchment));
+      color: var(--ink);
+      border: 6px solid var(--parchment-border);
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5), inset 0 0 16px rgba(130, 96, 46, 0.2);
+      padding: 16px 20px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex;
+      flex-direction: column;
+    }
+    .book-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: #000;
+      margin-bottom: 6px;
+    }
+    .book-snippet {
+      font-size: 11px;
+      color: #6b5b45;
+      border-top: 1px solid rgba(92,74,50,0.35);
+      border-bottom: 1px solid rgba(92,74,50,0.35);
+      padding: 5px 0;
+      margin-bottom: 10px;
+    }
+    .book-body {
+      font-size: 12px;
+      color: #111;
+      flex: 1;
+    }
+    .book-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #7c6b53;
+      margin-top: 14px;
+    }
+    .book-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mc-btn {
+      width: 126px;
+      text-align: center;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #6f737e;
+      color: #fff;
+      border: 2px solid #2b2d33;
+      box-shadow: inset 2px 2px 0 rgba(255,255,255,0.28), inset -2px -2px 0 rgba(0,0,0,0.35);
+      border-radius: 2px;
+    }
+    .mc-btn.ban { background: #7e5a68; }
+    ol li { margin-bottom: 8px; }
+    a { color: var(--twitch-soft); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Minecraft 1.21.1 · NeoForge 21.1.268</span>
+      <h1>Take Your Stream Chat — Twitch Ban &amp; OAuth Guide</h1>
+      <p class="subtitle">How to authenticate with Twitch and ban 3D chat message authors directly from Minecraft using the Book &amp; Quill ban screen.</p>
+    </header>
+
+    <div class="alert warn">
+      <strong>Stream Safety Warning:</strong> Do the Twitch Client ID &amp; OAuth setup <strong>off-stream</strong> (or hide your browser &amp; game window). Your <code>twitchOAuthToken</code> grants permission to ban users in your channel—never show it on stream.
+    </div>
+
+    <h2>1. How In-Game Twitch Banning Works</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Workflow</h3>
+        <ol>
+          <li>Look directly at any 3D Twitch message in the world (or hold/drag a pinned message with Right-Click).</li>
+          <li>Press the ban keybind — default <kbd>Numpad -</kbd> (rebindable in <strong>Options → Controls → Key Binds → Take Your Stream Chat → Ban Message Author (Twitch)</strong>).</li>
+          <li>A <strong>Book &amp; Quill</strong> screen opens titled <code>Ban : &lt;author&gt;</code>. The target message stays frozen while you type.</li>
+          <li>Type an optional ban reason (up to 500 characters).</li>
+          <li>Click <strong>Sign &amp; Ban</strong> (or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>). The mod sends the ban to Twitch, dismisses the 3D message with shatter particles, and posts confirmation in chat.</li>
+        </ol>
+      </div>
+      <div class="card" style="display:flex;align-items:center;justify-content:center;">
+        <div class="book-wrap">
+          <div class="book-page">
+            <div class="book-title">Ban : TrollViewer99</div>
+            <div class="book-snippet">buy cheap viewers at spam.link</div>
+            <div class="book-body">Spam link in chat_</div>
+            <div class="book-footer">
+              <span>Ctrl+Enter</span>
+              <span>17/500</span>
+            </div>
+          </div>
+          <div class="book-buttons">
+            <div class="mc-btn ban">Sign &amp; Ban</div>
+            <div class="mc-btn">Cancel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert tip">
+      <strong>Note:</strong> You can leave the reason completely blank if you want an instant ban without a reason. Pressing <kbd>Esc</kbd> or clicking <strong>Cancel</strong> closes the book without banning or removing the message.
+    </div>
+
+    <h2>2. Connecting Your Twitch Moderator Account</h2>
+    <p>Twitch's Helix Ban API requires a <strong>Twitch App Client ID</strong> and a <strong>User OAuth Token</strong> with the <code>moderator:manage:banned_users</code> scope, belonging to the broadcaster or a moderator of the channel.</p>
+
+    <div class="card">
+      <h3>Option A — Browser OAuth with <code>/twitch connect</code> (Recommended)</h3>
+      <ol>
+        <li>Open the <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">Twitch Developer Console</a> and click <strong>Register Your Application</strong> (free, takes ~1 minute).</li>
+        <li>Fill in:
+          <ul>
+            <li><strong>Name:</strong> any unique name (e.g. <code>MyMinecraftStreamMod</code>)</li>
+            <li><strong>OAuth Redirect URLs:</strong> <code>http://localhost:17563/callback</code> (Twitch requires at least one URL even for Device Code Flow)</li>
+            <li><strong>Category:</strong> <code>Chat Bot</code> or <code>Game Integration</code></li>
+            <li><strong>Client Type:</strong> <code>Public</code> (uses Twitch's Device Code Grant Flow — no client secret needed, and tokens auto-refresh!)</li>
+          </ul>
+        </li>
+        <li>Click <strong>Create</strong>, then open the app and copy its <strong>Client ID</strong>.</li>
+        <li>Paste the <strong>Client ID</strong> either:
+          <ul>
+            <li>In-game: press <kbd>]</kbd> → <strong>Twitch</strong> settings → <strong>Twitch Client ID</strong>, <em>or</em></li>
+            <li>In the config file: <code>&lt;minecraft&gt;/take-your-stream-chat/take-your-stream-chat.json</code> under <code>"twitchClientId"</code> (reloaded automatically when you run <code>/twitch connect</code>).</li>
+          </ul>
+        </li>
+        <li>In Minecraft, run <code>/twitch connect</code> (or click <strong>Connect Browser</strong> inside the Twitch settings screen).</li>
+        <li>Your browser opens Twitch's activation page (<code>twitch.tv/activate</code>) with the device code pre-filled (the code and clickable link are also printed in chat). Click <strong>Activate</strong> → <strong>Authorize</strong>.</li>
+        <li>Minecraft automatically receives the access &amp; refresh tokens, saves them, and confirms in chat: <code>Twitch moderation connected as &lt;YourName&gt;!</code> Expired tokens refresh silently in the background.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>Option B — Manual Config File (Token + Client ID)</h3>
+      <p>If you already have a Twitch OAuth token with the <code>moderator:manage:banned_users</code> scope (or prefer editing JSON directly), edit:</p>
+      <p><code>&lt;minecraft-instance-dir&gt;/take-your-stream-chat/take-your-stream-chat.json</code></p>
+      <pre><code>{
+  "twitchChannelName": "your_channel_name",
+  "twitchClientId": "your_twitch_app_client_id",
+  "twitchOAuthToken": "your_user_oauth_access_token",
+  "twitchOAuthPort": 17563
+}</code></pre>
+      <ul>
+        <li>An optional <code>oauth:</code> or <code>Bearer </code> prefix on <code>twitchOAuthToken</code> is stripped automatically.</li>
+        <li>You can also paste both values in-game under <kbd>]</kbd> → <strong>Twitch</strong> settings (the token field is masked with <code>*</code>).</li>
+        <li>Verify your token any time in-game with <code>/twitch status</code>.</li>
+      </ul>
+    </div>
+
+    <h2>3. Commands &amp; Keybinds Reference</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Command / Keybind</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><kbd>Numpad -</kbd></td>
+            <td>Open the Book &amp; Quill ban GUI for the 3D Twitch message you are looking at or dragging</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd> + <kbd>Enter</kbd> (in book)</td>
+            <td>Sign &amp; Ban immediately and dismiss the message</td>
+          </tr>
+          <tr>
+            <td><code>/twitch connect</code></td>
+            <td>Start Twitch Device Code authorization (opens <code>twitch.tv/activate</code> with code pre-filled; auto-falls back to localhost callback for Confidential apps)</td>
+          </tr>
+          <tr>
+            <td><code>/twitch status</code></td>
+            <td>Verify your saved Twitch OAuth token and display the authenticated moderator account</td>
+          </tr>
+          <tr>
+            <td><code>/twitch disconnect</code></td>
+            <td>Clear the saved Twitch OAuth token from config and stop any active OAuth listener</td>
+          </tr>
+          <tr>
+            <td><code>/streamchat twitch connect|status|disconnect</code></td>
+            <td>Aliases under the main <code>/streamchat</code> (and <code>/minestream</code>) command</td>
+          </tr>
+          <tr>
+            <td><kbd>]</kbd> / <kbd>[</kbd> / <kbd>\</kbd></td>
+            <td>Open settings / Connect or disconnect live chat / Open chat history</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>4. Troubleshooting</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Message / Issue</th>
+            <th>How to Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Twitch Client ID is not configured</code></td>
+            <td>Set <code>twitchClientId</code> in Twitch settings or <code>take-your-stream-chat.json</code> before running <code>/twitch connect</code>.</td>
+          </tr>
+          <tr>
+            <td><code>redirect_uri_mismatch</code> on Twitch</td>
+            <td>Make sure your Twitch app's OAuth Redirect URL matches <code>http://localhost:17563/callback</code> exactly (or matches your custom <code>twitchOAuthPort</code>).</td>
+          </tr>
+          <tr>
+            <td><code>Failed to bind localhost:17563</code></td>
+            <td>Another app is using port <code>17563</code>. Change <code>twitchOAuthPort</code> in <code>take-your-stream-chat.json</code> and update the Redirect URL in Twitch Developer Console to match.</td>
+          </tr>
+          <tr>
+            <td><code>HTTP 401 — Unauthorized</code></td>
+            <td>Your token expired or lacks the <code>moderator:manage:banned_users</code> scope. Run <code>/twitch connect</code> again.</td>
+          </tr>
+          <tr>
+            <td><code>HTTP 400 / 403</code> on ban</td>
+            <td>Twitch refuses banning the broadcaster, another moderator, or a user who is already banned; or the logged-in Twitch user is not a moderator of the connected channel.</td>
+          </tr>
+          <tr>
+            <td><code>Only Twitch messages can be banned via Twitch API</code></td>
+            <td>The targeted 3D message came from YouTube, Kick, or TikTok. For non-Twitch platforms, use local username blocking via Chat History (<kbd>\</kbd>) or <code>/streamchat blockuser add &lt;name&gt;</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
