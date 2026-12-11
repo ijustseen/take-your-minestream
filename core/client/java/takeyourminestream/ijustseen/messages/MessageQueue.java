@@ -15,6 +15,7 @@ public class MessageQueue {
         public final Integer authorColorRgb;
         public final java.util.List<MessageEmote> emotes;
         public final takeyourminestream.ijustseen.integration.chat.ChatEventType eventType;
+        public final MessageAuthorMeta authorMeta;
         /** Тик, начиная с которого сообщение можно показать. */
         public final int readyAtTick;
         /** Не ждать текстуры дольше этого тика — иначе чат встанет на мёртвом CDN. */
@@ -26,6 +27,7 @@ public class MessageQueue {
             Integer authorColorRgb,
             java.util.List<MessageEmote> emotes,
             takeyourminestream.ijustseen.integration.chat.ChatEventType eventType,
+            MessageAuthorMeta authorMeta,
             int readyAtTick,
             int textureDeadlineTick,
             long sequence
@@ -36,6 +38,7 @@ public class MessageQueue {
             this.eventType = eventType != null
                 ? eventType
                 : takeyourminestream.ijustseen.integration.chat.ChatEventType.CHAT;
+            this.authorMeta = authorMeta;
             this.readyAtTick = readyAtTick;
             this.textureDeadlineTick = textureDeadlineTick;
             this.sequence = sequence;
@@ -70,11 +73,24 @@ public class MessageQueue {
         int readyAtTick,
         int textureDeadlineTick
     ) {
+        enqueueMessage(message, authorColorRgb, emotes, eventType, null, readyAtTick, textureDeadlineTick);
+    }
+
+    public void enqueueMessage(
+        String message,
+        Integer authorColorRgb,
+        java.util.List<MessageEmote> emotes,
+        takeyourminestream.ijustseen.integration.chat.ChatEventType eventType,
+        MessageAuthorMeta authorMeta,
+        int readyAtTick,
+        int textureDeadlineTick
+    ) {
         offerWithCap(new QueuedMessage(
             message,
             authorColorRgb,
             emotes,
             eventType,
+            authorMeta,
             readyAtTick,
             textureDeadlineTick,
             sequence.getAndIncrement()
