@@ -56,6 +56,7 @@ public class MessageSpawner {
                 messageText, position, tick, 0, 0, authorColor, Vec3d.ZERO, queued.emotes
             );
             message.setEventType(queued.eventType);
+            message.setAuthorMeta(queued.authorMeta);
             PinnedMessageStore.tagWithCurrentDimension(message, client);
             lifecycleManager.addMessage(message);
         } else {
@@ -71,6 +72,7 @@ public class MessageSpawner {
                 messageText, position, tick, facing.yaw(), facing.pitch(), authorColor, worldOffset, queued.emotes
             );
             message.setEventType(queued.eventType);
+            message.setAuthorMeta(queued.authorMeta);
             PinnedMessageStore.tagWithCurrentDimension(message, client);
             lifecycleManager.addMessage(message);
         }
@@ -101,12 +103,24 @@ public class MessageSpawner {
         takeyourminestream.ijustseen.integration.chat.ChatEventType eventType,
         int readyAtTick
     ) {
+        enqueueMessage(message, authorColorRgb, emotes, eventType, null, readyAtTick);
+    }
+
+    public void enqueueMessage(
+        String message,
+        Integer authorColorRgb,
+        java.util.List<MessageEmote> emotes,
+        takeyourminestream.ijustseen.integration.chat.ChatEventType eventType,
+        MessageAuthorMeta authorMeta,
+        int readyAtTick
+    ) {
         if (!paused) {
             messageQueue.enqueueMessage(
                 message,
                 authorColorRgb,
                 emotes,
                 eventType,
+                authorMeta,
                 readyAtTick,
                 readyAtTick + EMOTE_WAIT_TICKS
             );
@@ -149,11 +163,21 @@ public class MessageSpawner {
         java.util.List<MessageEmote> emotes,
         takeyourminestream.ijustseen.integration.chat.ChatEventType eventType
     ) {
+        setCurrentMessage(message, authorColorRgb, emotes, eventType, null);
+    }
+
+    public void setCurrentMessage(
+        String message,
+        Integer authorColorRgb,
+        java.util.List<MessageEmote> emotes,
+        takeyourminestream.ijustseen.integration.chat.ChatEventType eventType,
+        MessageAuthorMeta authorMeta
+    ) {
         if (message.isEmpty()) {
             messageQueue.clear();
             lifecycleManager.clearAllMessages();
         } else {
-            enqueueMessage(message, authorColorRgb, emotes, eventType, getTickCounter());
+            enqueueMessage(message, authorColorRgb, emotes, eventType, authorMeta, getTickCounter());
         }
     }
 

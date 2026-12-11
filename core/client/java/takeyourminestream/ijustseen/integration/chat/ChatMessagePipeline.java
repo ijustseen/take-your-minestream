@@ -6,6 +6,7 @@ import takeyourminestream.ijustseen.config.ModConfig;
 import takeyourminestream.ijustseen.filtering.BanwordManager;
 import takeyourminestream.ijustseen.filtering.BlockedUsernameManager;
 import takeyourminestream.ijustseen.filtering.FilteringManager;
+import takeyourminestream.ijustseen.messages.MessageAuthorMeta;
 import takeyourminestream.ijustseen.messages.MessageEmote;
 import takeyourminestream.ijustseen.messages.MessageSpawner;
 import takeyourminestream.ijustseen.messages.RoleBadges;
@@ -44,7 +45,8 @@ public final class ChatMessagePipeline {
         String fullText,
         Integer authorColorRgb,
         List<MessageEmote> emotes,
-        ChatEventType eventType
+        ChatEventType eventType,
+        MessageAuthorMeta authorMeta
     ) {}
 
     public void process(IncomingChatMessage message) {
@@ -64,7 +66,8 @@ public final class ChatMessagePipeline {
                     prepared.fullText(),
                     prepared.authorColorRgb(),
                     prepared.emotes(),
-                    prepared.eventType()
+                    prepared.eventType(),
+                    prepared.authorMeta()
                 );
             }
         });
@@ -112,6 +115,7 @@ public final class ChatMessagePipeline {
                         prepared.authorColorRgb(),
                         prepared.emotes(),
                         prepared.eventType(),
+                        prepared.authorMeta(),
                         readyTick
                     );
                 }
@@ -299,7 +303,14 @@ public final class ChatMessagePipeline {
             }
         }
 
-        return new PreparedSpawn(fullText, rgb, emotesWithIcon, message.eventType());
+        MessageAuthorMeta authorMeta = new MessageAuthorMeta(
+            message.platform(),
+            userLogin,
+            displayName,
+            message.twitchUserId(),
+            message.twitchRoomId()
+        );
+        return new PreparedSpawn(fullText, rgb, emotesWithIcon, message.eventType(), authorMeta);
     }
 
     private static boolean hasGiftImage(IncomingChatMessage message) {
