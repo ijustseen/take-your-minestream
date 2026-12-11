@@ -13,25 +13,31 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.GameShuttingDownEvent;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** NeoForge events → {@link ClientHooks}. */
 public final class NeoForgeClientHooks implements ClientHooks {
-    private final List<KeyBinding> pendingKeys = new ArrayList<>();
-    private final List<Consumer<MinecraftClient>> endTick = new ArrayList<>();
-    private final List<Consumer<MinecraftClient>> stopping = new ArrayList<>();
-    private final List<Runnable> joins = new ArrayList<>();
-    private final List<Runnable> disconnects = new ArrayList<>();
-    private final List<WorldRenderHandler> worldRenders = new ArrayList<>();
-    private final List<HudRenderHandler> hudRenders = new ArrayList<>();
-    private final List<CommandRegistration> commands = new ArrayList<>();
+    private final List<KeyBinding> pendingKeys = new CopyOnWriteArrayList<>();
+    private final List<DeferredKey> deferredKeys = new CopyOnWriteArrayList<>();
+    private final List<Consumer<MinecraftClient>> endTick = new CopyOnWriteArrayList<>();
+    private final List<Consumer<MinecraftClient>> stopping = new CopyOnWriteArrayList<>();
+    private final List<Runnable> joins = new CopyOnWriteArrayList<>();
+    private final List<Runnable> disconnects = new CopyOnWriteArrayList<>();
+    private final List<WorldRenderHandler> worldRenders = new CopyOnWriteArrayList<>();
+    private final List<HudRenderHandler> hudRenders = new CopyOnWriteArrayList<>();
+    private final List<CommandRegistration> commands = new CopyOnWriteArrayList<>();
+
+    private record DeferredKey(Supplier<KeyBinding> factory, Consumer<KeyBinding> onCreated) {}
 
     public NeoForgeClientHooks(IEventBus modBus) {
         modBus.addListener(this::onRegisterKeys);
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
+        NeoForge.EVENT_BUS.addListener(this::onGameShuttingDown);
         NeoForge.EVENT_BUS.addListener(this::onLoggedIn);
         NeoForge.EVENT_BUS.addListener(this::onLoggedOut);
         NeoForge.EVENT_BUS.addListener(this::onRenderLevel);
@@ -39,15 +45,32 @@ public final class NeoForgeClientHooks implements ClientHooks {
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
     }
 
+    /** Creates and registers a {@link KeyBinding} on the main thread during {@link RegisterKeyMappingsEvent}. */
+    public void registerKeyBindingDeferred(Supplier<KeyBinding> factory, Consumer<KeyBinding> onCreated) {
+        deferredKeys.add(new DeferredKey(factory, onCreated));
+    }
+
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {
         for (KeyBinding key : pendingKeys) {
             event.register(key);
+        }
+        for (DeferredKey deferred : deferredKeys) {
+            KeyBinding key = deferred.factory().get();
+            event.register(key);
+            deferred.onCreated().accept(key);
         }
     }
 
     private void onClientTick(ClientTickEvent.Post event) {
         MinecraftClient client = MinecraftClient.getInstance();
         for (Consumer<MinecraftClient> handler : endTick) {
+            handler.accept(client);
+        }
+    }
+
+    private void onGameShuttingDown(GameShuttingDownEvent event) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        for (Consumer<MinecraftClient> handler : stopping) {
             handler.accept(client);
         }
     }
