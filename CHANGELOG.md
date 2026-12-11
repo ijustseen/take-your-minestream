@@ -4,7 +4,7 @@
 
 ### Added
 
-- **Minecraft 26.4** — Fabric (`tysc-…+26.4.jar`, Fabric API 0.169.2+26.4, Fabric Loader 0.20.0+, Mod Menu 22, Java 25, Loom 1.19). GUI и динамические текстуры переведены на API 26.4. Gradle 9.8, сборка запускается на JDK 25
+- **Minecraft 26.4** — Fabric (`tysc-…+26.4.jar`, Fabric API 0.169.2+26.4, Fabric Loader 0.20.0+, Mod Menu 22, Java 25, Loom 1.19). GUI and dynamic textures updated to the 26.4 API. Gradle 9.8, build runs on JDK 25
 - **Forge 1.20.1** — same client features as Fabric on that version (`tysc-…+1.20.1-forge.jar`, Forge 47.3.x, Java 17)
 - **NeoForge 1.21.1** — same client features as Fabric on that version (`tysc-…+1.21.1-neoforge.jar`, NeoForge 21.1.x, Java 21)
 
@@ -77,8 +77,8 @@ Release after **2.1.0**. Adds Minecraft 26.3 and fixes TikTok connect errors rep
 
 ### Fixed
 
-- **TikTok `ttwid`** — union register на `ttwid.bytedance.com` отвечает без cookie (`parse params fail`). Запрос идёт на `www.tiktok.com/ttwid/union/register/`, иначе чат крутит «ttwid cookie missing»
-- **Смена ника TikTok или канала Kick** во время запроса комнаты больше не пишется в чат как ошибка подключения: поток просто останавливается
+- **TikTok `ttwid`** — union register at `ttwid.bytedance.com` responds without a cookie (`parse params fail`). Requests now go to `www.tiktok.com/ttwid/union/register/`, preventing chat from looping on "ttwid cookie missing"
+- **Changing TikTok username or Kick channel** while a room lookup is in flight is no longer printed to chat as a connection error: the thread simply stops
 
 ### Added
 

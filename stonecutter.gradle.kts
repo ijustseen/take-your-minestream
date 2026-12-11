@@ -474,25 +474,25 @@ fun registerIsolatedLoaderBuild(
 registerIsolatedLoaderBuild(
     "buildAndCollectFabric",
     "fabric",
-    "Собрать все Fabric JAR → build/libs/<version>/fabric/",
+    "Build all Fabric JARs → build/libs/<version>/fabric/",
     listOf("collectJars"),
 )
 registerIsolatedLoaderBuild(
     "buildAndCollectForge",
     "forge",
-    "Собрать Forge 1.20.1 JAR → build/libs/<version>/forge/",
+    "Build Forge 1.20.1 JAR → build/libs/<version>/forge/",
     listOf(":forge:1.20.1:collectJars"),
 )
 registerIsolatedLoaderBuild(
     "buildAndCollectNeoForge",
     "neoforge",
-    "Собрать NeoForge 1.21.1 JAR → build/libs/<version>/neoforge/",
+    "Build NeoForge 1.21.1 JAR → build/libs/<version>/neoforge/",
     listOf(":neoforge:1.21.1:collectJars"),
 )
 
 tasks.register("buildAndCollectAll") {
     group = "build"
-    description = "Fabric + Forge + NeoForge (три изолированных Gradle-прогона)"
+    description = "Fabric + Forge + NeoForge (three isolated Gradle runs)"
     dependsOn("buildAndCollectFabric", "buildAndCollectForge", "buildAndCollectNeoForge")
 }
 
@@ -502,6 +502,6 @@ tasks.named("buildAndCollectNeoForge") { mustRunAfter("buildAndCollectForge") }
 // Старое имя → полный прогон по лоадерам
 tasks.register("buildAndCollect") {
     group = "build"
-    description = "Алиас buildAndCollectAll"
+    description = "Alias for buildAndCollectAll"
     dependsOn("buildAndCollectAll")
 }
