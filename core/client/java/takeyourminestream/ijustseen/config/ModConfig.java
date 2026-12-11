@@ -22,6 +22,42 @@ public class ModConfig {
         ConfigManager.getInstance().setConfigValue("twitchChannelName", value != null ? value : "");
     }
 
+    public static String getTWITCH_CLIENT_ID() {
+        Object value = ConfigManager.getInstance().getConfigValue("twitchClientId");
+        return value instanceof String s ? s : "";
+    }
+
+    public static void setTWITCH_CLIENT_ID(String value) {
+        ConfigManager.getInstance().setConfigValue("twitchClientId", value != null ? value.trim() : "");
+    }
+
+    public static String getTWITCH_OAUTH_TOKEN() {
+        Object value = ConfigManager.getInstance().getConfigValue("twitchOAuthToken");
+        return value instanceof String s ? s : "";
+    }
+
+    public static void setTWITCH_OAUTH_TOKEN(String value) {
+        ConfigManager.getInstance().setConfigValue("twitchOAuthToken", value != null ? value.trim() : "");
+    }
+
+    public static String getTWITCH_REFRESH_TOKEN() {
+        Object value = ConfigManager.getInstance().getConfigValue("twitchRefreshToken");
+        return value instanceof String s ? s : "";
+    }
+
+    public static void setTWITCH_REFRESH_TOKEN(String value) {
+        ConfigManager.getInstance().setConfigValue("twitchRefreshToken", value != null ? value.trim() : "");
+    }
+
+    public static int getTWITCH_OAUTH_PORT() {
+        Object value = ConfigManager.getInstance().getConfigValue("twitchOAuthPort");
+        return value instanceof Number n ? n.intValue() : 17563;
+    }
+
+    public static void setTWITCH_OAUTH_PORT(int value) {
+        ConfigManager.getInstance().setConfigValue("twitchOAuthPort", value);
+    }
+
     public static boolean isTWITCH_ENABLED() {
         Object value = ConfigManager.getInstance().getConfigValue("twitchEnabled");
         return value == null || (Boolean) value;
