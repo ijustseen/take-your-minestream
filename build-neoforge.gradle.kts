@@ -71,7 +71,7 @@ loom {
 }
 
 tasks.named<Jar>("jar") {
-    // Только classes: resources уже в main, client после sync дублирует pack.mcmeta/assets
+    // Только classes: resources (включая client/resources с mixins.json) уже собраны в processResources
     from(sourceSets["client"].output.classesDirs)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
@@ -107,6 +107,9 @@ java {
 
 tasks {
     processResources {
+        dependsOn("stonecutterGenerate", "stonecutterGenerateClient")
+        from(layout.buildDirectory.dir("generated/stonecutter/client/resources"))
+        exclude("META-INF/mods.toml", "fabric.mod.json")
         val props = mapOf(
             "version" to modProp("mod.version"),
             "minecraft" to modProp("mod.mc_compat"),
@@ -115,6 +118,16 @@ tasks {
         )
         inputs.properties(props)
         filesMatching("META-INF/neoforge.mods.toml") { expand(props) }
+        filesMatching("pack.mcmeta") {
+            filter { line -> line.replace("\"pack_format\": 15", "\"pack_format\": 34") }
+        }
+    }
+
+    named<Jar>("sourcesJar") {
+        dependsOn("stonecutterGenerateClient")
+        from(sourceSets["client"].allSource)
+        exclude("META-INF/mods.toml", "fabric.mod.json")
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
 
     withType<JavaCompile>().configureEach {
