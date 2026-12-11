@@ -7,6 +7,7 @@ import takeyourminestream.ijustseen.TakeYourMineStreamClient;
 import takeyourminestream.ijustseen.interfaces.IChatConnectionManager;
 import takeyourminestream.ijustseen.messages.MessageSpawner;
 import takeyourminestream.ijustseen.platform.ClientHooks;
+import takeyourminestream.ijustseen.platform.NeoForgeClientHooks;
 import takeyourminestream.ijustseen.ui.screen.MessageHistoryScreen;
 import takeyourminestream.ijustseen.ui.screen.ModConfigScreen;
 import takeyourminestream.ijustseen.utils.Logger;
@@ -16,9 +17,9 @@ public class KeyBindingManager {
     private static final String KEY_CATEGORY = "key.categories.takeyourstreamchat";
     private final IChatConnectionManager chatConnectionManager;
     private final MessageSpawner messageSpawner;
-    private KeyBinding openConfigScreenKeyBinding;
-    private KeyBinding startAndStopMessagesKeyBinding;
-    private KeyBinding openMessageHistoryKeyBinding;
+    private volatile KeyBinding openConfigScreenKeyBinding;
+    private volatile KeyBinding startAndStopMessagesKeyBinding;
+    private volatile KeyBinding openMessageHistoryKeyBinding;
 
     public KeyBindingManager(IChatConnectionManager chatConnectionManager, MessageSpawner messageSpawner) {
         this.chatConnectionManager = chatConnectionManager;
@@ -27,36 +28,75 @@ public class KeyBindingManager {
 
     public void registerKeyBindings() {
         ClientHooks hooks = ClientHooks.get();
-        openConfigScreenKeyBinding = hooks.registerKeyBinding(new KeyBinding(
-            "key.takeyourstreamchat.openconfig",
-            InputUtil.Type.KEYSYM,
-            GLFW.GLFW_KEY_RIGHT_BRACKET,
-            KEY_CATEGORY
-        ));
+        if (hooks instanceof NeoForgeClientHooks neoHooks) {
+            neoHooks.registerKeyBindingDeferred(
+                () -> new KeyBinding(
+                    "key.takeyourstreamchat.openconfig",
+                    InputUtil.Type.KEYSYM,
+                    GLFW.GLFW_KEY_RIGHT_BRACKET,
+                    KEY_CATEGORY
+                ),
+                key -> openConfigScreenKeyBinding = key
+            );
+            neoHooks.registerKeyBindingDeferred(
+                () -> new KeyBinding(
+                    "key.takeyourstreamchat.startandstop",
+                    InputUtil.Type.KEYSYM,
+                    GLFW.GLFW_KEY_LEFT_BRACKET,
+                    KEY_CATEGORY
+                ),
+                key -> startAndStopMessagesKeyBinding = key
+            );
+            neoHooks.registerKeyBindingDeferred(
+                () -> new KeyBinding(
+                    "key.takeyourstreamchat.openhistory",
+                    InputUtil.Type.KEYSYM,
+                    GLFW.GLFW_KEY_BACKSLASH,
+                    KEY_CATEGORY
+                ),
+                key -> openMessageHistoryKeyBinding = key
+            );
+        } else {
+            openConfigScreenKeyBinding = hooks.registerKeyBinding(new KeyBinding(
+                "key.takeyourstreamchat.openconfig",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_RIGHT_BRACKET,
+                KEY_CATEGORY
+            ));
 
-        startAndStopMessagesKeyBinding = hooks.registerKeyBinding(new KeyBinding(
-            "key.takeyourstreamchat.startandstop",
-            InputUtil.Type.KEYSYM,
-            GLFW.GLFW_KEY_LEFT_BRACKET,
-            KEY_CATEGORY
-        ));
+            startAndStopMessagesKeyBinding = hooks.registerKeyBinding(new KeyBinding(
+                "key.takeyourstreamchat.startandstop",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_LEFT_BRACKET,
+                KEY_CATEGORY
+            ));
 
-        openMessageHistoryKeyBinding = hooks.registerKeyBinding(new KeyBinding(
-            "key.takeyourstreamchat.openhistory",
-            InputUtil.Type.KEYSYM,
-            GLFW.GLFW_KEY_BACKSLASH,
-            KEY_CATEGORY
-        ));
+            openMessageHistoryKeyBinding = hooks.registerKeyBinding(new KeyBinding(
+                "key.takeyourstreamchat.openhistory",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_BACKSLASH,
+                KEY_CATEGORY
+            ));
+        }
 
         hooks.onEndClientTick(client -> {
-            while (openConfigScreenKeyBinding.wasPressed()) {
-                handleOpenConfigScreen();
+            KeyBinding openConfig = openConfigScreenKeyBinding;
+            if (openConfig != null) {
+                while (openConfig.wasPressed()) {
+                    handleOpenConfigScreen();
+                }
             }
-            while (startAndStopMessagesKeyBinding.wasPressed()) {
-                handleChatToggle();
+            KeyBinding startStop = startAndStopMessagesKeyBinding;
+            if (startStop != null) {
+                while (startStop.wasPressed()) {
+                    handleChatToggle();
+                }
             }
-            while (openMessageHistoryKeyBinding.wasPressed()) {
-                handleOpenMessageHistory();
+            KeyBinding openHistory = openMessageHistoryKeyBinding;
+            if (openHistory != null) {
+                while (openHistory.wasPressed()) {
+                    handleOpenMessageHistory();
+                }
             }
         });
     }
