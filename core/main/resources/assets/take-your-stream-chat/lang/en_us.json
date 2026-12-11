@@ -361,5 +361,13 @@
   "takeyourstreamchat.history.clear_pinned_confirm_title": "Clear all pinned messages in this world?",
   "takeyourstreamchat.history.clear_pinned_confirm": "Clear",
   "takeyourstreamchat.history.clear_pinned_cancel": "Cancel",
-  "takeyourstreamchat.config.reset_confirm_short": "Confirm"
+  "takeyourstreamchat.config.reset_confirm_short": "Confirm",
+  "takeyourstreamchat.config.twitch_client_id": "Twitch Client ID:",
+  "takeyourstreamchat.config.twitch_client_id.desc": "Twitch Developer App Client ID used for moderation bans and /twitch connect OAuth.",
+  "takeyourstreamchat.config.twitch_oauth_token": "Twitch OAuth Token:",
+  "takeyourstreamchat.config.twitch_oauth_token.desc": "Masked Twitch user token (moderator:manage:banned_users). Paste manually or connect via /twitch connect.",
+  "takeyourstreamchat.config.twitch_oauth_connect": "Twitch Moderation Auth:",
+  "takeyourstreamchat.config.twitch_oauth_connect.desc": "Open your browser to connect your Twitch moderator account via OAuth (same as /twitch connect).",
+  "takeyourstreamchat.config.twitch_oauth_connect.button": "Connect Browser",
+  "takeyourstreamchat.config.twitch_oauth_connected.button": "Reconnect"
 }

@@ -15,6 +15,8 @@ import takeyourminestream.ijustseen.integration.chat.ChatPlatform;
 import takeyourminestream.ijustseen.integration.chat.PlatformEventKind;
 import takeyourminestream.ijustseen.integration.chat.PlatformRoleKind;
 import takeyourminestream.ijustseen.integration.tiktok.TikTokSessionCookies;
+import takeyourminestream.ijustseen.integration.twitch.TwitchModerationClient;
+import takeyourminestream.ijustseen.integration.twitch.TwitchOAuthServer;
 import takeyourminestream.ijustseen.ui.gui.ConfigUiHelper;
 import takeyourminestream.ijustseen.ui.gui.GuiScrollbar;
 import takeyourminestream.ijustseen.ui.gui.MessageEmoteGuiRenderer;
@@ -155,9 +157,67 @@ public class PlatformConfigScreen extends DimScreen {
         });
         this.addDrawableChild(field);
         entries.add(new Entry(labelKey, labelKey + ".desc", field));
+        if (platform == ChatPlatform.TWITCH) {
+            createTwitchModerationEntries();
+        }
         if (platform == ChatPlatform.TIKTOK) {
             createTikTokCookiesEntry();
         }
+    }
+
+    private void createTwitchModerationEntries() {
+        String clientIdKey = "takeyourstreamchat.config.twitch_client_id";
+        TextFieldWidget clientIdField = new TextFieldWidget(
+            this.textRenderer,
+            0,
+            0,
+            CONTROL_WIDTH,
+            CONTROL_HEIGHT,
+            Text.translatable(clientIdKey)
+        );
+        clientIdField.setMaxLength(128);
+        clientIdField.setText(ModConfig.getTWITCH_CLIENT_ID());
+        clientIdField.setChangedListener(value -> {
+            ModConfig.setTWITCH_CLIENT_ID(value);
+            TwitchModerationClient.invalidateCache();
+        });
+        this.addDrawableChild(clientIdField);
+        entries.add(new Entry(clientIdKey, clientIdKey + ".desc", clientIdField));
+
+        String tokenKey = "takeyourstreamchat.config.twitch_oauth_token";
+        TextFieldWidget tokenField = new TextFieldWidget(
+            this.textRenderer,
+            0,
+            0,
+            CONTROL_WIDTH,
+            CONTROL_HEIGHT,
+            Text.translatable(tokenKey)
+        );
+        tokenField.setMaxLength(256);
+        showSecretValue(tokenField, ModConfig.getTWITCH_OAUTH_TOKEN());
+        tokenField.setChangedListener(value -> {
+            if (applyingSecretMask || isSecretMask(value)) {
+                return;
+            }
+            String raw = value == null ? "" : value.replace("*", "").trim();
+            String cleaned = TwitchModerationClient.normalizeToken(raw);
+            ModConfig.setTWITCH_OAUTH_TOKEN(cleaned);
+            TwitchModerationClient.invalidateCache();
+            showSecretValue(tokenField, cleaned);
+        });
+        this.addDrawableChild(tokenField);
+        entries.add(new Entry(tokenKey, tokenKey + ".desc", tokenField));
+
+        String connectKey = "takeyourstreamchat.config.twitch_oauth_connect";
+        boolean hasToken = !ModConfig.getTWITCH_OAUTH_TOKEN().isBlank();
+        ButtonWidget connectBtn = ButtonWidget.builder(
+            Text.translatable(hasToken
+                ? "takeyourstreamchat.config.twitch_oauth_connected.button"
+                : "takeyourstreamchat.config.twitch_oauth_connect.button"),
+            btn -> TwitchOAuthServer.startOAuthFlow()
+        ).dimensions(0, 0, CONTROL_WIDTH, CONTROL_HEIGHT).build();
+        this.addDrawableChild(connectBtn);
+        entries.add(new Entry(connectKey, connectKey + ".desc", connectBtn));
     }
 
     private void createTikTokCookiesEntry() {
