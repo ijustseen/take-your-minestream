@@ -88,14 +88,14 @@ public class CommandManager {
 
     private int executeTestCommand(String message) {
         messageSpawner.setCurrentMessage(message);
-        Logger.sendInfoToPlayer("Тестовое сообщение установлено: " + message);
+        Logger.sendInfoToPlayer("Test message set: " + message);
         return 1;
     }
 
     private int executeStopCommand() {
         messageSpawner.setCurrentMessage("");
         chatConnectionManager.disconnect();
-        Logger.sendInfoToPlayer("Мод остановлен");
+        Logger.sendInfoToPlayer("Mod stopped");
         return 1;
     }
 
@@ -111,22 +111,22 @@ public class CommandManager {
 
     private int executeBanwordAddCommand(String word) {
         banwordManager.addBanword(word);
-        Logger.sendInfoToPlayer("Банворд добавлен: " + word);
+        Logger.sendInfoToPlayer("Banword added: " + word);
         return 1;
     }
 
     private int executeBanwordRemoveCommand(String word) {
         banwordManager.removeBanword(word);
-        Logger.sendInfoToPlayer("Банворд удален: " + word);
+        Logger.sendInfoToPlayer("Banword removed: " + word);
         return 1;
     }
 
     private int executeBanwordListCommand() {
         Set<String> banwords = banwordManager.getBanwords();
         if (banwords.isEmpty()) {
-            Logger.sendInfoToPlayer("Список банвордов пуст");
+            Logger.sendInfoToPlayer("Banword list is empty");
         } else {
-            Logger.sendInfoToPlayer("Список банвордов (" + banwords.size() + "):");
+            Logger.sendInfoToPlayer("Banword list (" + banwords.size() + "):");
             for (String banword : banwords) {
                 Logger.sendToPlayer("  - " + banword);
             }
@@ -136,22 +136,22 @@ public class CommandManager {
 
     private int executeBlockuserAddCommand(String username) {
         blockedUsernameManager.addBlockedUsername(username);
-        Logger.sendInfoToPlayer("Ник добавлен в чёрный список: " + username);
+        Logger.sendInfoToPlayer("Username added to blocklist: " + username);
         return 1;
     }
 
     private int executeBlockuserRemoveCommand(String username) {
         blockedUsernameManager.removeBlockedUsername(username);
-        Logger.sendInfoToPlayer("Ник удалён из чёрного списка: " + username);
+        Logger.sendInfoToPlayer("Username removed from blocklist: " + username);
         return 1;
     }
 
     private int executeBlockuserListCommand() {
         Set<String> blocked = blockedUsernameManager.getBlockedUsernames();
         if (blocked.isEmpty()) {
-            Logger.sendInfoToPlayer("Чёрный список ников пуст");
+            Logger.sendInfoToPlayer("Username blocklist is empty");
         } else {
-            Logger.sendInfoToPlayer("Чёрный список ников (" + blocked.size() + "):");
+            Logger.sendInfoToPlayer("Username blocklist (" + blocked.size() + "):");
             for (String username : blocked) {
                 Logger.sendToPlayer("  - " + username);
             }
@@ -160,15 +160,15 @@ public class CommandManager {
     }
 
     private int executeHelpCommand() {
-        Logger.sendInfoToPlayer("=== Take Your Stream Chat — команды ===");
-        Logger.sendInfoToPlayer("/streamchat test <сообщение> — тестовое сообщение");
-        Logger.sendInfoToPlayer("/streamchat stop — очистить сообщения и отключить чаты");
-        Logger.sendInfoToPlayer("/streamchat chat start — подключиться ко всем включённым платформам");
-        Logger.sendInfoToPlayer("/streamchat chat stop — отключиться от чатов");
-        Logger.sendInfoToPlayer("/streamchat banword add|remove|list — банворды");
-        Logger.sendInfoToPlayer("/streamchat blockuser add|remove|list — чёрный список ников");
-        Logger.sendInfoToPlayer("/streamchat help — эта справка");
-        Logger.sendInfoToPlayer("Алиас: /minestream … (то же самое)");
+        Logger.sendInfoToPlayer("=== Take Your Stream Chat — Commands ===");
+        Logger.sendInfoToPlayer("/streamchat test <message> — display a test message");
+        Logger.sendInfoToPlayer("/streamchat stop — clear messages and disconnect chats");
+        Logger.sendInfoToPlayer("/streamchat chat start — connect to all enabled platforms");
+        Logger.sendInfoToPlayer("/streamchat chat stop — disconnect from chats");
+        Logger.sendInfoToPlayer("/streamchat banword add|remove|list — manage banwords");
+        Logger.sendInfoToPlayer("/streamchat blockuser add|remove|list — manage username blocklist");
+        Logger.sendInfoToPlayer("/streamchat help — show this help");
+        Logger.sendInfoToPlayer("Alias: /minestream … (same commands)");
         return 1;
     }
 }

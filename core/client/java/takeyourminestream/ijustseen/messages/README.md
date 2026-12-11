@@ -1,140 +1,140 @@
-# Система сообщений - Архитектура
+# Message System - Architecture
 
-После рефакторинга система сообщений была разбита на отдельные компоненты с четким разделением ответственности.
+After refactoring, the message system was split into separate components with clear separation of responsibilities.
 
-## Компоненты
+## Components
 
 ### 1. Message
 
-**Файл:** `Message.java`
-**Ответственность:** Модель данных для отображаемого сообщения
+**File:** `Message.java`
+**Responsibility:** Data model for a displayed message
 
-- Хранит текст, позицию, время создания и счетчик замороженных тиков
-- Предоставляет метод для вычисления эффективного возраста с учетом заморозки
+- Stores text, position, creation time, and frozen tick counter
+- Provides a method to calculate effective age accounting for freezing
 
 ### 2. MessagePosition
 
-**Файл:** `MessagePosition.java`
-**Ответственность:** Генерация позиций для сообщений
+**File:** `MessagePosition.java`
+**Responsibility:** Position generation for messages
 
-- Создает случайные позиции вокруг игрока
-- Настраивает радиус и высоту появления сообщений
+- Generates random positions around the player
+- Configures spawn radius and height for messages
 
 ### 3. MessageViewDetector
 
-**Файл:** `MessageViewDetector.java`
-**Ответственность:** Определение направления взгляда игрока
+**File:** `MessageViewDetector.java`
+**Responsibility:** Player look direction detection
 
-- **НОВАЯ ЛОГИКА:** Проверяет пересечение луча взгляда с плоскостью сообщения
-- Использует ray-plane intersection вместо проверки угла к центру
-- **Динамически вычисляет размеры** каждого сообщения на основе его текста
-- Проверяет максимальное расстояние для заморозки
+- **NEW LOGIC:** Checks intersection of the look ray with the message plane
+- Uses ray-plane intersection instead of checking angle to the center
+- **Dynamically computes dimensions** of each message based on its text
+- Checks maximum distance for freezing
 
-**Алгоритм работы:**
+**Algorithm:**
 
-1. Вычисляет эффективный возраст сообщения (с учетом заморозки)
-2. Вычисляет смещение при падении (та же логика, что и в MessageRenderer)
-3. Вычисляет размеры сообщения на основе текста (как в MessageRenderer)
-4. Вычисляет точку пересечения луча взгляда с плоскостью сообщения
-5. Проверяет, находится ли точка пересечения в пределах границ текстуры
-6. Учитывает поворот сообщения (yaw/pitch) для правильного позиционирования
+1. Computes effective message age (accounting for freezing)
+2. Computes fall offset (same logic as in `MessageRenderer`)
+3. Computes message dimensions from text (as in `MessageRenderer`)
+4. Computes the intersection point between the look ray and the message plane
+5. Checks whether the intersection point lies within the texture bounds
+6. Accounts for message rotation (`yaw`/`pitch`) for accurate positioning
 
 ### 4. MessageQueue
 
-**Файл:** `MessageQueue.java`
-**Ответственность:** Управление очередью сообщений
+**File:** `MessageQueue.java`
+**Responsibility:** Message queue management
 
-- Хранит сообщения, ожидающие отображения
-- Контролирует минимальный интервал между спавном сообщений
+- Stores messages waiting to be displayed
+- Controls the minimum interval between message spawns
 
 ### 5. MessageLifecycleManager
 
-**Файл:** `MessageLifecycleManager.java`
-**Ответственность:** Управление жизненным циклом сообщений
+**File:** `MessageLifecycleManager.java`
+**Responsibility:** Message lifecycle management
 
-- Обновляет состояние всех активных сообщений
-- Управляет заморозкой сообщений при взгляде игрока
-- Удаляет старые сообщения с учетом замороженного времени
+- Updates the state of all active messages
+- Manages freezing messages when the player looks at them
+- Removes expired messages accounting for frozen time
 
 ### 6. MessageRenderer
 
-**Файл:** `MessageRenderer.java`
-**Ответственность:** Отрисовка сообщений в мире
+**File:** `MessageRenderer.java`
+**Responsibility:** Rendering messages in the world
 
-- Рендерит текст и фоновую панель
-- Использует 9-slice технику для панели
-- Применяет анимации падения и исчезновения
+- Renders text and background panel
+- Uses 9-slice technique for the panel
+- Applies fall and fade animations
 
 ### 7. MessageSpawner
 
-**Файл:** `MessageSpawner.java`
-**Ответственность:** Координация системы сообщений
+**File:** `MessageSpawner.java`
+**Responsibility:** Coordinating the message system
 
-- Создает и управляет всеми компонентами
-- Обрабатывает новые сообщения из очереди
-- Координирует жизненный цикл сообщений
+- Creates and manages all components
+- Processes new messages from the queue
+- Coordinates the message lifecycle
 
 ### 8. MessageSystemFactory
 
-**Файл:** `MessageSystemFactory.java`
-**Ответственность:** Фабрика для создания системы сообщений
+**File:** `MessageSystemFactory.java`
+**Responsibility:** Factory for creating the message system
 
-- Создает и настраивает все компоненты системы
-- Обеспечивает единую точку входа для создания системы
+- Creates and configures all system components
+- Provides a single entry point for creating the system
 
-## Преимущества новой архитектуры
+## Benefits of the New Architecture
 
-1. **Разделение ответственности:** Каждый компонент отвечает за свою область
-2. **Тестируемость:** Компоненты можно тестировать независимо
-3. **Расширяемость:** Легко добавлять новые функции
-4. **Читаемость:** Код стал более понятным и структурированным
-5. **Переиспользование:** Компоненты можно использовать в других частях мода
+1. **Separation of concerns:** Each component owns a single responsibility
+2. **Testability:** Components can be tested independently
+3. **Extensibility:** Easy to add new features
+4. **Readability:** Code is clearer and better structured
+5. **Reusability:** Components can be reused across the mod
 
-## Использование
+## Usage
 
 ```java
-// Создание системы через фабрику
+// Create the system via the factory
 MessageSpawner messageSpawner = MessageSystemFactory.createMessageSystem();
 
-// Добавление сообщения
-messageSpawner.setCurrentMessage("Привет, мир!");
+// Add a message
+messageSpawner.setCurrentMessage("Hello, world!");
 
-// Остановка системы
+// Stop the system
 messageSpawner.setCurrentMessage("");
 ```
 
-## Конфигурация
+## Configuration
 
-Все настройки находятся в `ModConfig.java`:
+All settings live in `ModConfig.java`:
 
-- `MESSAGE_LIFETIME_TICKS` - время жизни сообщения
-- `MESSAGE_FALL_TICKS` - время плавного исчезновения
-- `ENABLE_FREEZING_ON_VIEW` - включение заморозки при взгляде
-- `MAX_FREEZE_DISTANCE` - максимальное расстояние для заморозки
+- `MESSAGE_LIFETIME_TICKS` - message lifetime
+- `MESSAGE_FALL_TICKS` - smooth fade/fall duration
+- `ENABLE_FREEZING_ON_VIEW` - enable freezing when looked at
+- `MAX_FREEZE_DISTANCE` - maximum distance for freezing
 
-## Изменения в логике заморозки (v2.0)
+## Freeze Logic Changes (v2.0)
 
-**Старая логика (неправильная):**
+**Old logic (incorrect):**
 
-- Проверяла угол между направлением взгляда и вектором к центру сообщения
-- Проблемы: большие сообщения исчезали при взгляде на них, если угол к центру был больше заданного
+- Checked the angle between the look direction and the vector to the message center
+- Problem: large messages disappeared while looking at them if the angle to the center exceeded the threshold
 
-**Новая логика (правильная):**
+**New logic (correct):**
 
-- Проверяет пересечение луча взгляда с плоскостью сообщения
-- Учитывает размеры текстуры сообщения
-- Работает корректно для сообщений любого размера
-- Убрана настройка угла обзора (больше не нужна)
+- Checks intersection of the look ray with the message plane
+- Accounts for the message texture dimensions
+- Works accurately for messages of any size
+- Removed the view angle setting (no longer needed)
 
-## Закреплённые сообщения (v3.0)
+## Pinned Messages (v3.0)
 
-- ПКМ по сообщению закрепляет его в мире/на сервере.
-- Удержание ПКМ перетаскивает закреплённое сообщение в любую точку перед игроком.
-- ЛКМ удаляет только незакреплённые сообщения.
-- Закреплённые сообщения не исчезают по таймеру и не участвуют в `follow player`.
+- Right-clicking a message pins it in the world/server.
+- Holding right-click drags a pinned message anywhere in front of the player.
+- Left-clicking removes only unpinned messages.
+- Pinned messages do not expire by timer and do not participate in `follow player`.
 
-### Персистентность
+### Persistence
 
-- Для каждого мира/сервера создаётся отдельный JSON-файл.
-- Хранятся: текст, позиция (`x/y/z`) и поворот (`yaw/pitch`), плюс цвет автора при наличии.
-- Файлы находятся в `config/take-your-stream-chat/pinned-messages/`.
+- A separate JSON file is created per world/server.
+- Stores: text, position (`x/y/z`), rotation (`yaw`/`pitch`), plus author color when available.
+- Files are stored in `config/take-your-stream-chat/pinned-messages/`.
