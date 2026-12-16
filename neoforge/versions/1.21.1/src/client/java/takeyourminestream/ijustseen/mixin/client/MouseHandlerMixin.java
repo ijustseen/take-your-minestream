@@ -15,6 +15,7 @@ import takeyourminestream.ijustseen.config.MessageSpawnMode;
 import takeyourminestream.ijustseen.config.ModConfig;
 import takeyourminestream.ijustseen.messages.Message;
 import takeyourminestream.ijustseen.messages.MessageClickHandler;
+import takeyourminestream.ijustseen.messages.PinnedMessageStore;
 
 import java.util.ArrayList;
 
@@ -75,6 +76,9 @@ public class MouseHandlerMixin {
 
         var candidates = new ArrayList<Message>();
         for (Message message : lifecycleManager.getActiveMessages()) {
+            if (!PinnedMessageStore.belongsToCurrentWorld(message, client)) {
+                continue;
+            }
             if (message.isPinned()) {
                 continue;
             }
