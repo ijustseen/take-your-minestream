@@ -94,6 +94,10 @@ public class ConfigManager implements IConfigManager {
         this.configData = new ModConfigData();
         if (previous != null) {
             this.configData.setTwitchChannelName(previous.getTwitchChannelName());
+            this.configData.setTwitchClientId(previous.getTwitchClientId());
+            this.configData.setTwitchOAuthToken(previous.getTwitchOAuthToken());
+            this.configData.setTwitchRefreshToken(previous.getTwitchRefreshToken());
+            this.configData.setTwitchOAuthPort(previous.getTwitchOAuthPort());
             this.configData.setYoutubeChannel(previous.getYoutubeChannel());
             this.configData.setKickChannel(previous.getKickChannel());
             this.configData.setTiktokUsername(previous.getTiktokUsername());
@@ -144,6 +148,18 @@ public class ConfigManager implements IConfigManager {
                 break;
             case "twitchChannelName":
                 configData.setTwitchChannelName((String) value);
+                break;
+            case "twitchClientId":
+                configData.setTwitchClientId(value instanceof String s ? s : "");
+                break;
+            case "twitchOAuthToken":
+                configData.setTwitchOAuthToken(value instanceof String s ? s : "");
+                break;
+            case "twitchRefreshToken":
+                configData.setTwitchRefreshToken(value instanceof String s ? s : "");
+                break;
+            case "twitchOAuthPort":
+                if (value instanceof Number n) configData.setTwitchOAuthPort(n.intValue());
                 break;
             case "twitchEnabled":
                 configData.setTwitchEnabled((Boolean) value);
@@ -323,6 +339,10 @@ public class ConfigManager implements IConfigManager {
         configCache.put("chanceForSpawn", configData.getChanceForSpawn());
         configCache.put("messageHistoryMaxSize", configData.getMessageHistoryMaxSize());
         configCache.put("twitchChannelName", configData.getTwitchChannelName());
+        configCache.put("twitchClientId", configData.getTwitchClientId());
+        configCache.put("twitchOAuthToken", configData.getTwitchOAuthToken());
+        configCache.put("twitchRefreshToken", configData.getTwitchRefreshToken());
+        configCache.put("twitchOAuthPort", configData.getTwitchOAuthPort());
         configCache.put("twitchEnabled", configData.isTwitchEnabled());
         configCache.put("youtubeEnabled", configData.isYoutubeEnabled());
         configCache.put("youtubeChannel", configData.getYoutubeChannel());

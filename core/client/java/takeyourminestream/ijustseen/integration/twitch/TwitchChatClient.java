@@ -175,6 +175,7 @@ public class TwitchChatClient implements ChatConnection {
             .text(text)
             .roles(rolesFromBadges(tags.get("badges")))
             .twitchRoomId(emptyToNull(tags.get("room-id")))
+            .twitchUserId(emptyToNull(tags.get("user-id")))
             .twitchChannelName(channelName)
             .twitchEmotesTag(emptyToNull(emotesTag))
             .twitchGifsTag(emptyToNull(gifsTag))

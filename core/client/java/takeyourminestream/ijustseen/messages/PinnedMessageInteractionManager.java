@@ -123,6 +123,14 @@ public class PinnedMessageInteractionManager {
         return ModConfig.getUNPIN_MODE() == UnpinMode.PIN_ICON && MessageClickHandler.isHitOnPinIcon(hit);
     }
 
+    public Message getDraggedMessage() {
+        return rightMouseDown ? draggedMessage : null;
+    }
+
+    public void cancelDrag() {
+        clearInteractionState();
+    }
+
     private void clearInteractionState() {
         rightMouseDown = false;
         draggedMessage = null;

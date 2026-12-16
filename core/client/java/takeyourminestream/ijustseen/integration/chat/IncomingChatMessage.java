@@ -14,6 +14,7 @@ public record IncomingChatMessage(
     List<MessageEmote> emotes,
     ChatAuthorRoles roles,
     String twitchRoomId,
+    String twitchUserId,
     String twitchChannelName,
     String twitchEmotesTag,
     /** IRC-тег {@code gifs}: {@code start-end|id|url} через запятую. */
@@ -41,6 +42,7 @@ public record IncomingChatMessage(
         private List<MessageEmote> emotes = Collections.emptyList();
         private ChatAuthorRoles roles = ChatAuthorRoles.NONE;
         private String twitchRoomId;
+        private String twitchUserId;
         private String twitchChannelName;
         private String twitchEmotesTag;
         private String twitchGifsTag;
@@ -86,6 +88,11 @@ public record IncomingChatMessage(
             return this;
         }
 
+        public Builder twitchUserId(String twitchUserId) {
+            this.twitchUserId = twitchUserId;
+            return this;
+        }
+
         public Builder twitchChannelName(String twitchChannelName) {
             this.twitchChannelName = twitchChannelName;
             return this;
@@ -121,6 +128,7 @@ public record IncomingChatMessage(
                 emotes,
                 roles,
                 twitchRoomId,
+                twitchUserId,
                 twitchChannelName,
                 twitchEmotesTag,
                 twitchGifsTag,

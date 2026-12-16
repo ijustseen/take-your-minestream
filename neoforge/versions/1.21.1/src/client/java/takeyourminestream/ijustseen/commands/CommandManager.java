@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.server.command.ServerCommandSource;
 import takeyourminestream.ijustseen.filtering.BlockedUsernameManager;
+import takeyourminestream.ijustseen.integration.twitch.TwitchOAuthServer;
 import takeyourminestream.ijustseen.interfaces.IBanwordManager;
 import takeyourminestream.ijustseen.interfaces.IChatConnectionManager;
 import takeyourminestream.ijustseen.messages.MessageSpawner;
@@ -40,7 +41,15 @@ public class CommandManager {
             CommandDispatcher<ServerCommandSource> typed = (CommandDispatcher<ServerCommandSource>) dispatcher;
             typed.register(buildRootCommand("streamchat"));
             typed.register(buildRootCommand("minestream"));
+            typed.register(buildTwitchAuthCommand());
         });
+    }
+
+    private LiteralArgumentBuilder<ServerCommandSource> buildTwitchAuthCommand() {
+        return literal("twitch")
+            .then(literal("connect").executes(context -> executeTwitchConnectCommand()))
+            .then(literal("disconnect").executes(context -> executeTwitchDisconnectCommand()))
+            .then(literal("status").executes(context -> executeTwitchStatusCommand()));
     }
 
     private LiteralArgumentBuilder<ServerCommandSource> buildRootCommand(String name) {
@@ -55,7 +64,10 @@ public class CommandManager {
                 .then(literal("stop").executes(context -> executeChatStopCommand())))
             .then(literal("twitch")
                 .then(literal("start").executes(context -> executeChatStartCommand()))
-                .then(literal("stop").executes(context -> executeChatStopCommand())))
+                .then(literal("stop").executes(context -> executeChatStopCommand()))
+                .then(literal("connect").executes(context -> executeTwitchConnectCommand()))
+                .then(literal("disconnect").executes(context -> executeTwitchDisconnectCommand()))
+                .then(literal("status").executes(context -> executeTwitchStatusCommand())))
             .then(literal("banword")
                 .then(literal("add")
                     .then(argument("word", StringArgumentType.word())
@@ -106,6 +118,21 @@ public class CommandManager {
 
     private int executeChatStopCommand() {
         chatConnectionManager.disconnect();
+        return 1;
+    }
+
+    private int executeTwitchConnectCommand() {
+        TwitchOAuthServer.startOAuthFlow();
+        return 1;
+    }
+
+    private int executeTwitchDisconnectCommand() {
+        TwitchOAuthServer.disconnect();
+        return 1;
+    }
+
+    private int executeTwitchStatusCommand() {
+        TwitchOAuthServer.printStatus();
         return 1;
     }
 
@@ -167,6 +194,7 @@ public class CommandManager {
         Logger.sendInfoToPlayer("/streamchat chat stop — отключиться от чатов");
         Logger.sendInfoToPlayer("/streamchat banword add|remove|list — банворды");
         Logger.sendInfoToPlayer("/streamchat blockuser add|remove|list — чёрный список ников");
+        Logger.sendInfoToPlayer("/twitch connect|disconnect|status — connect Twitch moderation OAuth");
         Logger.sendInfoToPlayer("/streamchat help — эта справка");
         Logger.sendInfoToPlayer("Алиас: /minestream … (то же самое)");
         return 1;

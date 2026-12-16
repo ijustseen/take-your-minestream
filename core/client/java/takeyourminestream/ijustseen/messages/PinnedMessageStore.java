@@ -91,6 +91,22 @@ public final class PinnedMessageStore {
                     } catch (IllegalArgumentException ignored) {
                     }
                 }
+                if (entry.platform != null || entry.authorLogin != null || entry.twitchUserId != null) {
+                    takeyourminestream.ijustseen.integration.chat.ChatPlatform plat = null;
+                    if (entry.platform != null && !entry.platform.isBlank()) {
+                        try {
+                            plat = takeyourminestream.ijustseen.integration.chat.ChatPlatform.valueOf(entry.platform);
+                        } catch (IllegalArgumentException ignored) {
+                        }
+                    }
+                    message.setAuthorMeta(new MessageAuthorMeta(
+                        plat,
+                        entry.authorLogin,
+                        entry.authorDisplayName,
+                        entry.twitchUserId,
+                        entry.twitchRoomId
+                    ));
+                }
                 // Эмоуты пинов грузим лениво при первом FULL-рендере (MessageRenderLod),
                 // иначе сотни пинов сразу забивают GPU/сеть при входе в мир.
                 lifecycleManager.addPinnedMessage(message);
@@ -132,6 +148,14 @@ public final class PinnedMessageStore {
                 entry.pitch = message.getPitch();
                 entry.authorColorRgb = message.getAuthorColorRgb();
                 entry.eventType = message.getEventType().name();
+                MessageAuthorMeta meta = message.getAuthorMeta();
+                if (meta != null) {
+                    entry.platform = meta.platform() != null ? meta.platform().name() : null;
+                    entry.authorLogin = meta.authorLogin();
+                    entry.authorDisplayName = meta.authorDisplayName();
+                    entry.twitchUserId = meta.twitchUserId();
+                    entry.twitchRoomId = meta.twitchRoomId();
+                }
                 entry.emotes = message.getEmotes().stream()
                     .map(e -> {
                         PinnedEmoteEntry pe = new PinnedEmoteEntry();
@@ -330,6 +354,11 @@ public final class PinnedMessageStore {
         float pitch;
         Integer authorColorRgb;
         String eventType;
+        String platform;
+        String authorLogin;
+        String authorDisplayName;
+        String twitchUserId;
+        String twitchRoomId;
         List<PinnedEmoteEntry> emotes;
     }
 

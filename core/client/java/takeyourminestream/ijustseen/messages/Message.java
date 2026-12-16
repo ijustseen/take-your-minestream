@@ -43,6 +43,7 @@ public class Message {
     private Long historySourceId;
     private String dimensionKey;
     private ChatEventType eventType = ChatEventType.CHAT;
+    private MessageAuthorMeta authorMeta;
 
     private volatile MessagePanelLayout.Dimensions cachedWorldLayout;
     private volatile List<EmoteTextLayout.LineContent> cachedEmoteLines;
@@ -178,6 +179,12 @@ public class Message {
     }
     public void setEventType(ChatEventType eventType) {
         this.eventType = eventType != null ? eventType : ChatEventType.CHAT;
+    }
+    public MessageAuthorMeta getAuthorMeta() {
+        return authorMeta;
+    }
+    public void setAuthorMeta(MessageAuthorMeta authorMeta) {
+        this.authorMeta = authorMeta;
     }
     public boolean isInDimension(String currentDimensionKey) {
         return dimensionKey != null && dimensionKey.equals(currentDimensionKey);
