@@ -1,51 +1,51 @@
-# Сборка и запуск
+# Building and Running
 
-## Идея раскладки
+## Layout
 
 ```
-core/                         # общий код + ассеты (чаты, UI, lang, textures)
+core/                         # shared code + assets (chats, UI, lang, textures)
 fabric|forge|neoforge/
-  src → ../core               # симлинк для Stonecutter
-  versions/{mc}/              # overrides и gradle.properties версии
-  build-*.gradle.kts → ../…   # скрипт лоадера
+  src → ../core               # symlink for Stonecutter
+  versions/{mc}/              # version overrides and gradle.properties
+  build-*.gradle.kts → ../…   # loader build script
 ```
 
-- **core** — один исходник: подключения чатов, рендер, конфиг, `assets/take-your-stream-chat/`, `pack.mcmeta`, FML `mods.toml`
-- **fabric / forge / neoforge** — только лоадерный entrypoint, ClientHooks и MC-overrides
-- Namespace ресурсов / Fabric id: `take-your-stream-chat`
-- FML modId: `take_your_stream_chat` (дефисы Forge не принимает)
+- **core** — single source: chat connections, rendering, config, `assets/take-your-stream-chat/`, `pack.mcmeta`, FML `mods.toml`
+- **fabric / forge / neoforge** — only the loader entrypoint, ClientHooks, and MC overrides
+- Resource namespace / Fabric id: `take-your-stream-chat`
+- FML modId: `take_your_stream_chat` (Forge/NeoForge do not accept hyphens)
 
-Fabric Loom и Architectury Loom **нельзя** remap’ить в одном Gradle-прогоне (`JarManifestService`). Поэтому сборка JAR — **отдельная команда на лоадер** (изолированный `-Pmod.loaders=…`).
+Fabric Loom and Architectury Loom **cannot** remap in the same Gradle run (`JarManifestService`). Because of that, building JARs is a **separate command per loader** (isolated `-Pmod.loaders=…`).
 
-| Лоадер | Версии Minecraft |
-|--------|------------------|
+| Loader | Minecraft Versions |
+|--------|--------------------|
 | **Fabric** | 1.20.1, 1.21, 1.21.1, 1.21.4, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.2, 26.3, 26.4 |
 | **Forge** | 1.20.1 |
 | **NeoForge** | 1.21.1 |
 
-Требования: Java 17 (1.20.1), 21 (1.21.x), 25 (26.x). Gradle 9.8+. Демон Gradle закреплён на JDK 25 (`gradle/gradle-daemon-jvm.properties`): оболочка может быть на 21, но JDK 25 должен быть установлен.
+Requirements: Java 17 (1.20.1), 21 (1.21.x), 25 (26.x). Gradle 9.8+. The Gradle daemon is pinned to JDK 25 (`gradle/gradle-daemon-jvm.properties`): your shell can run Java 21, but JDK 25 must be installed.
 
-## Сборка JAR (по лоадерам)
+## Building JARs (per loader)
 
-Артефакты → `build/libs/<mod.version>/{fabric,forge,neoforge}/`.
+Artifacts → `build/libs/<mod.version>/{fabric,forge,neoforge}/`.
 
 ```bash
-# Только Fabric (все MC-версии ветки)
+# Fabric only (all MC versions in the branch)
 ./gradlew buildAndCollectFabric
 
-# Только Forge 1.20.1
+# Forge 1.20.1 only
 ./gradlew buildAndCollectForge
 
-# Только NeoForge 1.21.1
+# NeoForge 1.21.1 only
 ./gradlew buildAndCollectNeoForge
 
-# Все три лоадера подряд (три изолированных прогона)
+# All three loaders sequentially (three isolated runs)
 ./gradlew buildAndCollectAll
-# алиас:
+# alias:
 ./gradlew buildAndCollect
 ```
 
-Пример:
+Example:
 
 ```
 build/libs/2.2.2/
@@ -54,7 +54,7 @@ build/libs/2.2.2/
   neoforge/tysc-2.2.2+1.21.1-neoforge.jar
 ```
 
-Одна версия вручную:
+Single version manually:
 
 ```bash
 ./gradlew -Pmod.loaders=fabric :fabric:1.21.11:collectJars
@@ -62,12 +62,12 @@ build/libs/2.2.2/
 ./gradlew -Pmod.loaders=neoforge :neoforge:1.21.1:collectJars
 ```
 
-## Запуск клиента
+## Running the Client
 
-По умолчанию в settings подключены все лоадеры (удобно для IDE). Run-каталоги: `run/`, `run-forge/`, `run-neoforge/`.
+By default, all loaders are included in `settings.gradle.kts` (convenient for IDEs). Run directories: `run/`, `run-forge/`, `run-neoforge/`.
 
 ```bash
-./gradlew runActive                          # активная Stonecutter-версия (fabric 1.21.11)
+./gradlew runActive                          # active Stonecutter version (fabric 1.21.11)
 
 ./gradlew :fabric:1.20.1:runClient
 ./gradlew :fabric:1.21.11:runClient
@@ -78,7 +78,7 @@ build/libs/2.2.2/
 ./gradlew :neoforge:1.21.1:runClient
 ```
 
-Сузить проекты (быстрее configure):
+Narrow projects (faster configure):
 
 ```bash
 ./gradlew -Pmod.loaders=fabric :fabric:1.21.11:runClient
@@ -86,18 +86,18 @@ build/libs/2.2.2/
 ./gradlew -Pmod.loaders=neoforge :neoforge:1.21.1:runClient
 ```
 
-## Активная версия Stonecutter
+## Active Stonecutter Version
 
 ```bash
 ./gradlew "Set active project to 1.21.11"
 ./gradlew "Reset active project"   # → VCS 1.21.8
 ```
 
-Сейчас по умолчанию: **1.21.11** (`stonecutter.gradle.kts`).
+Current default: **1.21.11** (`stonecutter.gradle.kts`).
 
-## Публикация
+## Publishing
 
-Каждый лоадер — отдельным прогоном (Fabric Loom и Architectury Loom не уживаются в одном):
+Each loader in a separate run (Fabric Loom and Architectury Loom cannot coexist in one):
 
 ```bash
 cp .env.example .env   # MODRINTH_* / CURSEFORGE_*
@@ -106,19 +106,19 @@ cp .env.example .env   # MODRINTH_* / CURSEFORGE_*
 ./gradlew -Pmod.loaders=neoforge publishModrinth publishCurseforge
 ```
 
-Версии Forge/NeoForge получают суффикс лоадера (`2.2.2+1.20.1-forge`) и пометку в названии, чтобы не совпасть с Fabric той же версии MC.
+Forge/NeoForge versions receive a loader suffix (`2.2.2+1.20.1-forge`) and a label in the title so they do not collide with Fabric on the same MC version.
 
-`publishMods` отключён специально.
+`publishMods` is intentionally disabled.
 
-## Forge / NeoForge (заметки)
+## Forge / NeoForge Notes
 
 - Architectury Loom 1.9, `client` source set, `ClientHooks`
-- Userdev: `syncMainResourcesToClient` (lang/textures); без второго `META-INF/mods.toml` в client
-- `pack.mcmeta` лежит в `core/main/resources/`
-- Remap JAR — только в изолированном прогоне (`buildAndCollectForge` / `NeoForge`)
-- При `-Pmod.loaders=forge` / `neoforge` в settings поднимается **fabric stub** (`build-fabric-stub.gradle.kts`) без Loom — якорь Stonecutter active/vcs, чтобы FML-версия не стала active-деревом и не скомпилила сырой `core/`
+- Userdev: `syncMainResourcesToClient` (lang/textures); no second `META-INF/mods.toml` in client
+- `pack.mcmeta` lives in `core/main/resources/`
+- Remap JAR only in an isolated run (`buildAndCollectForge` / `NeoForge`)
+- When `-Pmod.loaders=forge` / `neoforge` is used, `settings.gradle.kts` loads a **fabric stub** (`build-fabric-stub.gradle.kts`) without Loom as the Stonecutter active/vcs anchor, so the FML version does not become the active tree and compile raw `core/`
 
-## Полезное
+## Useful Commands
 
 ```bash
 ./gradlew tasks --group=build

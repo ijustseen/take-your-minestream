@@ -1,35 +1,35 @@
 # Developing
 
-Общий код и ассеты — в **`core/`**. Лоадеры (`fabric` / `forge` / `neoforge`) подключают его симлинком `src → ../core` и добавляют entrypoint + MC-overrides в `versions/{mc}/src/`.
+Shared code and assets live in **`core/`**. Loaders (`fabric` / `forge` / `neoforge`) link it via the `src → ../core` symlink and add their entrypoint + MC overrides under `versions/{mc}/src/`.
 
-Подробности сборки: **[BUILD.md](BUILD.md)**.
+Build details: **[BUILD.md](BUILD.md)**.
 
-## Команды
+## Commands
 
 ```bash
-# JAR по лоадерам (изолированно — так нужно из‑за Loom)
+# JARs per loader (isolated — required because of Loom)
 ./gradlew buildAndCollectFabric
 ./gradlew buildAndCollectForge
 ./gradlew buildAndCollectNeoForge
 ./gradlew buildAndCollectAll
 
-# Клиент
+# Client
 ./gradlew :fabric:1.21.11:runClient
 ./gradlew :forge:1.20.1:runClient
 ./gradlew :neoforge:1.21.1:runClient
 ```
 
-## Куда класть код
+## Where to Put Code
 
-| Что | Куда |
-|-----|------|
-| Чаты, фильтры, UI, рендер, ассеты | `core/` |
+| What | Where |
+|------|-------|
+| Chats, filters, UI, rendering, assets | `core/` |
 | Fabric / Forge / NeoForge hooks | `core/.../platform/` + entrypoint |
-| Ломающий API конкретной MC | `{loader}/versions/{mc}/src/…` |
-| Зависимости версии | `{loader}/versions/{mc}/gradle.properties` |
+| Breaking API for a specific MC version | `{loader}/versions/{mc}/src/…` |
+| Version dependencies | `{loader}/versions/{mc}/gradle.properties` |
 
-## Версия релиза
+## Release Version
 
-1. `mod.version` в `gradle.properties`
-2. Секция в `CHANGELOG.md`
-3. `./gradlew buildAndCollectAll` (или нужный лоадер)
+1. Update `mod.version` in `gradle.properties`
+2. Add a section to `CHANGELOG.md`
+3. Run `./gradlew buildAndCollectAll` (or the desired loader)
