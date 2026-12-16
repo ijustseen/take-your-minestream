@@ -270,8 +270,10 @@ stonecutter parameters {
             replace("client.player.sendMessage(Text.of(message), false)", "client.player.sendSystemMessage(Component.literal(message))")
             replace("client.player.sendMessage(link, false)", "client.player.sendSystemMessage(link)")
             replace("import net.minecraft.text.ClickEvent;", "import net.minecraft.network.chat.ClickEvent;")
-            replace("import net.minecraft.util.Util;", "import net.minecraft.Util;")
-            replace("Util.getOperatingSystem().open(", "Util.getPlatform().openUri(")
+            replace("Util.getOperatingSystem().open(", "com.mojang.blaze3d.Blaze3D.openUri(")
+            replace(".withUnderline(true)", ".withUnderlined(true)")
+            replace("clientIdField.setText(", "clientIdField.setValue(")
+            replace("tokenField.setText(", "tokenField.setValue(")
             replace("MessageCardLayout.compute(textRenderer,", "MessageCardLayout.compute(this.font,")
             replace("instanceof HandledScreen", "instanceof AbstractContainerScreen")
             replace("instanceof ButtonWidget", "instanceof Button")
@@ -297,11 +299,11 @@ stonecutter parameters {
             replace("btn -> close()", "btn -> onClose()")
             replace("@Override\n    public void close()", "@Override\n    public void onClose()")
         }
-        // ClickEvent стал sealed interface в 1.21.5 (yarn и официальные маппинги 26.x).
-        string(eval(current.version, ">= 1.21.5")) {
+        // До 1.21.5 ClickEvent — обычный класс с Action, не sealed OpenUrl.
+        string(eval(current.version, "< 1.21.5")) {
             replace(
-                "new ClickEvent(ClickEvent.Action.OPEN_URL, url)",
-                "new ClickEvent.OpenUrl(java.net.URI.create(url))"
+                "new ClickEvent.OpenUrl(URI.create(url))",
+                "new ClickEvent(ClickEvent.Action.OPEN_URL, url)"
             )
         }
         string(eval(current.version, "< 1.21")) {

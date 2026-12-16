@@ -567,7 +567,7 @@ public final class TwitchOAuthServer {
                             .setStyle(Style.EMPTY
                                 .withColor(Formatting.AQUA)
                                 .withUnderline(true)
-                                .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url))));
+                                .withClickEvent(new ClickEvent.OpenUrl(URI.create(url)))));
                     client.player.sendMessage(link, false);
                 }
             });
