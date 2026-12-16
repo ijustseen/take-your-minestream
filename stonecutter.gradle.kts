@@ -232,6 +232,12 @@ stonecutter parameters {
             replace("setDimensions(", "setSize(")
             replace("ClientCommandManager.", "ClientCommands.")
             replace("SoundEvents.BLOCK_NOTE_BLOCK_PLING", "SoundEvents.NOTE_BLOCK_PLING")
+            replace("SoundEvents.ENTITY_PLAYER_ATTACK_CRIT", "SoundEvents.PLAYER_ATTACK_CRIT")
+            replace("reasonField.getText()", "reasonField.getValue()")
+            replace("reasonField.setText(", "reasonField.setValue(")
+            replace("timeoutField.getText()", "timeoutField.getValue()")
+            replace("timeoutField.setText(", "timeoutField.setValue(")
+            replace("super.close()", "super.onClose()")
             replace("ButtonWidget.builder", "Button.builder")
             replace("ButtonWidget.class", "Button.class")
             replace("List<ButtonWidget>", "List<Button>")
@@ -270,7 +276,7 @@ stonecutter parameters {
             replace("client.player.sendMessage(Text.of(message), false)", "client.player.sendSystemMessage(Component.literal(message))")
             replace("client.player.sendMessage(link, false)", "client.player.sendSystemMessage(link)")
             replace("import net.minecraft.text.ClickEvent;", "import net.minecraft.network.chat.ClickEvent;")
-            replace("Util.getOperatingSystem().open(", "com.mojang.blaze3d.Blaze3D.openUri(")
+            replace("Util.getOperatingSystem().open(", "Util.getPlatform().openUri(")
             replace(".withUnderline(true)", ".withUnderlined(true)")
             replace("clientIdField.setText(", "clientIdField.setValue(")
             replace("tokenField.setText(", "tokenField.setValue(")
@@ -352,6 +358,7 @@ stonecutter parameters {
             replace("minecraft.screen", "minecraft.gui.screen()")
         }
         string(eval(current.version, ">= 26.3")) {
+            replace("Util.getPlatform().openUri(", "com.mojang.blaze3d.Blaze3D.openUri(")
             // 26.3 dropped GLFW for SDL. Key codes live on InputConstants.
             replace("import org.lwjgl.glfw.GLFW;", "import com.mojang.blaze3d.platform.InputConstants;")
             replace("GLFW.GLFW_KEY_ESCAPE", "InputConstants.KEY_ESCAPE")

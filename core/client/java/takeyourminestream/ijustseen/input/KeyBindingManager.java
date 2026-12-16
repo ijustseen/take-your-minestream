@@ -11,6 +11,7 @@ import takeyourminestream.ijustseen.platform.ClientHooks;
 import takeyourminestream.ijustseen.ui.screen.MessageHistoryScreen;
 import takeyourminestream.ijustseen.ui.screen.ModConfigScreen;
 import takeyourminestream.ijustseen.utils.Logger;
+import takeyourminestream.ijustseen.integration.twitch.TwitchBanActions;
 import takeyourminestream.ijustseen.utils.ScreenNavigationCompat;
 
 /**
@@ -24,6 +25,7 @@ public class KeyBindingManager {
     private KeyBinding openConfigScreenKeyBinding;
     private KeyBinding startAndStopMessagesKeyBinding;
     private KeyBinding openMessageHistoryKeyBinding;
+    private KeyBinding banAuthorKeyBinding;
 
     public KeyBindingManager(IChatConnectionManager chatConnectionManager, MessageSpawner messageSpawner) {
         this.chatConnectionManager = chatConnectionManager;
@@ -53,6 +55,13 @@ public class KeyBindingManager {
             KEY_CATEGORY
         ));
 
+        banAuthorKeyBinding = hooks.registerKeyBinding(new KeyBinding(
+            "key.takeyourstreamchat.banauthor",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_KP_SUBTRACT,
+            KEY_CATEGORY
+        ));
+
         hooks.onEndClientTick(client -> {
             while (openConfigScreenKeyBinding.wasPressed()) {
                 handleOpenConfigScreen();
@@ -62,6 +71,9 @@ public class KeyBindingManager {
             }
             while (openMessageHistoryKeyBinding.wasPressed()) {
                 handleOpenMessageHistory();
+            }
+            while (banAuthorKeyBinding.wasPressed()) {
+                TwitchBanActions.tryOpen();
             }
         });
     }

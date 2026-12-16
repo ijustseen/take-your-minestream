@@ -72,9 +72,14 @@ public final class TwitchModerationClient {
     /**
      * Bans a Twitch message author asynchronously via Twitch Helix API (auto-refreshing expired tokens if possible).
      */
-    public static void banAuthorAsync(MessageAuthorMeta meta, String reason) {
+    /**
+     * @param timeoutSeconds {@code null} bans permanently; a positive value is a timeout in seconds
+     * @param onFinished     called on the client thread, {@code true} only after Twitch accepts the ban
+     */
+    public static void banAuthorAsync(MessageAuthorMeta meta, String reason, Integer timeoutSeconds, java.util.function.Consumer<Boolean> onFinished) {
         if (meta == null) {
             sendChatError("Cannot ban: message has no author metadata.");
+            finish(onFinished, false);
             return;
         }
         String clientId = ModConfig.getTWITCH_CLIENT_ID().trim();
@@ -85,7 +90,8 @@ public final class TwitchModerationClient {
             token = normalizeToken(ModConfig.getTWITCH_OAUTH_TOKEN());
         }
         if (clientId.isEmpty() || token.isEmpty()) {
-            sendChatError("Twitch moderation is not authenticated. Set twitchClientId & twitchOAuthToken in take-your-stream-chat.json or run /twitch connect.");
+            sendChatError("Twitch moderation is not authenticated. Set twitchClientId or run /twitch connect.");
+            finish(onFinished, false);
             return;
         }
 
@@ -93,21 +99,25 @@ public final class TwitchModerationClient {
         final String initialToken = token;
         String displayName = meta.bestDisplayName();
         String cleanReason = sanitizeReason(reason);
+        final Integer duration = timeoutSeconds;
 
         EXECUTOR.execute(() -> {
+            boolean ok = false;
             try {
                 try {
-                    executeBan(finalClientId, initialToken, meta, cleanReason);
+                    executeBan(finalClientId, initialToken, meta, cleanReason, duration);
                 } catch (UnauthorizedException expired) {
                     String refreshed = tryRefreshAccessToken(finalClientId);
                     if (refreshed == null || refreshed.isEmpty()) {
                         throw expired;
                     }
-                    executeBan(finalClientId, refreshed, meta, cleanReason);
+                    executeBan(finalClientId, refreshed, meta, cleanReason, duration);
                 }
 
                 String suffix = cleanReason.isEmpty() ? "" : " (reason: " + cleanReason + ")";
-                sendChatInfo("Banned " + displayName + " on Twitch" + suffix + ".");
+                String length = duration == null ? "" : " for " + (duration / 60) + " min";
+                sendChatInfo("Banned " + displayName + " on Twitch" + length + suffix + ".");
+                ok = true;
             } catch (ApiException e) {
                 TakeYourMineStreamClient.LOGGER.warn("Twitch ban failed for {}: {}", displayName, e.getMessage());
                 sendChatError("Twitch ban failed for " + displayName + ": " + e.getMessage());
@@ -115,19 +125,33 @@ public final class TwitchModerationClient {
                 TakeYourMineStreamClient.LOGGER.error("Unexpected error banning Twitch user " + displayName, e);
                 sendChatError("Twitch ban error for " + displayName + ": " + e.getMessage());
             }
+            finish(onFinished, ok);
         });
+    }
+
+    private static void finish(java.util.function.Consumer<Boolean> onFinished, boolean success) {
+        if (onFinished == null) {
+            return;
+        }
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null) {
+            client.execute(() -> onFinished.accept(success));
+        } else {
+            onFinished.accept(success);
+        }
     }
 
     private static void executeBan(
         String clientId,
         String token,
         MessageAuthorMeta meta,
-        String cleanReason
+        String cleanReason,
+        Integer timeoutSeconds
     ) throws ApiException, IOException, InterruptedException {
         TwitchUser moderator = getOrFetchModerator(clientId, token);
         String broadcasterId = resolveBroadcasterId(meta, clientId, token);
         String targetUserId = resolveTargetUserId(meta, clientId, token);
-        sendBanRequest(clientId, token, broadcasterId, moderator.id(), targetUserId, cleanReason);
+        sendBanRequest(clientId, token, broadcasterId, moderator.id(), targetUserId, cleanReason, timeoutSeconds);
     }
 
     /**
@@ -191,7 +215,7 @@ public final class TwitchModerationClient {
         HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         if (resp.statusCode() == 401) {
             invalidateCache();
-            throw new UnauthorizedException("OAuth token is invalid or expired. Run /twitch connect or update twitchOAuthToken.");
+            throw new UnauthorizedException("OAuth token is invalid or expired. Run /twitch connect.");
         }
         if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
             throw new ApiException(extractTwitchError(resp.statusCode(), resp.body()));
@@ -258,7 +282,7 @@ public final class TwitchModerationClient {
         HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         if (resp.statusCode() == 401) {
             invalidateCache();
-            throw new UnauthorizedException("OAuth token is invalid or expired. Run /twitch connect or update twitchOAuthToken.");
+            throw new UnauthorizedException("OAuth token is invalid or expired. Run /twitch connect.");
         }
         if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
             throw new ApiException(extractTwitchError(resp.statusCode(), resp.body()));
@@ -272,12 +296,16 @@ public final class TwitchModerationClient {
         String broadcasterId,
         String moderatorId,
         String targetUserId,
-        String reason
+        String reason,
+        Integer timeoutSeconds
     ) throws ApiException, IOException, InterruptedException {
         JsonObject data = new JsonObject();
         data.addProperty("user_id", targetUserId);
         if (reason != null && !reason.isEmpty()) {
             data.addProperty("reason", reason);
+        }
+        if (timeoutSeconds != null && timeoutSeconds > 0) {
+            data.addProperty("duration", timeoutSeconds);
         }
         JsonObject payload = new JsonObject();
         payload.add("data", data);

@@ -2,6 +2,9 @@ package takeyourminestream.ijustseen.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import takeyourminestream.ijustseen.TakeYourMineStreamClient;
 import takeyourminestream.ijustseen.messages.MessageSpawner;
 import takeyourminestream.ijustseen.core.storage.StoragePaths;
@@ -11,9 +14,10 @@ import net.minecraft.client.MinecraftClient;
 import takeyourminestream.ijustseen.utils.PlayerMessageCompat;
 
 import java.io.File;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
@@ -63,19 +67,29 @@ public class ConfigManager implements IConfigManager {
     @Override
     public void loadConfig() {
         if (CONFIG_FILE.exists()) {
-            try (FileReader reader = new FileReader(CONFIG_FILE)) {
-                ModConfigData loadedData = GSON.fromJson(reader, ModConfigData.class);
-                if (loadedData != null) {
-                    this.configData = loadedData;
-                    this.configData.migrateLegacyRoleFilter();
-                    this.configData.migrateLegacyMessageScale();
-                    this.configData.migrateLegacyProMode();
-                    this.configData.migratePlatformEventFilters();
-                    this.configData.migrateTikTokSessionCookies();
-                    updateConfigCache();
-                    LOGGER.info("Configuration loaded");
+            try {
+                String text = Files.readString(CONFIG_FILE.toPath(), StandardCharsets.UTF_8);
+                JsonElement parsed = text.isBlank() ? null : JsonParser.parseString(text);
+                if (parsed != null && parsed.isJsonObject()) {
+                    JsonObject raw = parsed.getAsJsonObject();
+                    if (takeyourminestream.ijustseen.integration.twitch.TwitchTokenStore.migrateOutOfMainConfig(raw)) {
+                        try (FileWriter writer = new FileWriter(CONFIG_FILE)) {
+                            GSON.toJson(raw, writer);
+                        }
+                    }
+                    ModConfigData loadedData = GSON.fromJson(raw, ModConfigData.class);
+                    if (loadedData != null) {
+                        this.configData = loadedData;
+                        this.configData.migrateLegacyRoleFilter();
+                        this.configData.migrateLegacyMessageScale();
+                        this.configData.migrateLegacyProMode();
+                        this.configData.migratePlatformEventFilters();
+                        this.configData.migrateTikTokSessionCookies();
+                        updateConfigCache();
+                        LOGGER.info("Configuration loaded");
+                    }
                 }
-            } catch (IOException e) {
+            } catch (Exception e) {
                 LOGGER.severe("Failed to load configuration: " + e.getMessage());
                 sendPlayerMessage("§cFailed to load configuration");
             }
@@ -88,6 +102,7 @@ public class ConfigManager implements IConfigManager {
     /**
      * Сбрасывает JSON-конфиг к значениям {@link ModConfigData} по умолчанию.
      * Имена каналов, cookie TikTok, банворды, ники, regexp и закрепления не трогает.
+     * Токен модерации Twitch при сбросе удаляется.
      */
     public void resetToDefaults() {
         ModConfigData previous = this.configData;
@@ -95,9 +110,7 @@ public class ConfigManager implements IConfigManager {
         if (previous != null) {
             this.configData.setTwitchChannelName(previous.getTwitchChannelName());
             this.configData.setTwitchClientId(previous.getTwitchClientId());
-            this.configData.setTwitchOAuthToken(previous.getTwitchOAuthToken());
-            this.configData.setTwitchRefreshToken(previous.getTwitchRefreshToken());
-            this.configData.setTwitchOAuthPort(previous.getTwitchOAuthPort());
+            takeyourminestream.ijustseen.integration.twitch.TwitchTokenStore.clear();
             this.configData.setYoutubeChannel(previous.getYoutubeChannel());
             this.configData.setKickChannel(previous.getKickChannel());
             this.configData.setTiktokUsername(previous.getTiktokUsername());
@@ -151,15 +164,6 @@ public class ConfigManager implements IConfigManager {
                 break;
             case "twitchClientId":
                 configData.setTwitchClientId(value instanceof String s ? s : "");
-                break;
-            case "twitchOAuthToken":
-                configData.setTwitchOAuthToken(value instanceof String s ? s : "");
-                break;
-            case "twitchRefreshToken":
-                configData.setTwitchRefreshToken(value instanceof String s ? s : "");
-                break;
-            case "twitchOAuthPort":
-                if (value instanceof Number n) configData.setTwitchOAuthPort(n.intValue());
                 break;
             case "twitchEnabled":
                 configData.setTwitchEnabled((Boolean) value);
@@ -340,9 +344,6 @@ public class ConfigManager implements IConfigManager {
         configCache.put("messageHistoryMaxSize", configData.getMessageHistoryMaxSize());
         configCache.put("twitchChannelName", configData.getTwitchChannelName());
         configCache.put("twitchClientId", configData.getTwitchClientId());
-        configCache.put("twitchOAuthToken", configData.getTwitchOAuthToken());
-        configCache.put("twitchRefreshToken", configData.getTwitchRefreshToken());
-        configCache.put("twitchOAuthPort", configData.getTwitchOAuthPort());
         configCache.put("twitchEnabled", configData.isTwitchEnabled());
         configCache.put("youtubeEnabled", configData.isYoutubeEnabled());
         configCache.put("youtubeChannel", configData.getYoutubeChannel());

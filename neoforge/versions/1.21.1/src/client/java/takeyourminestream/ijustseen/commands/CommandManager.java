@@ -194,7 +194,8 @@ public class CommandManager {
         Logger.sendInfoToPlayer("/streamchat chat stop — отключиться от чатов");
         Logger.sendInfoToPlayer("/streamchat banword add|remove|list — банворды");
         Logger.sendInfoToPlayer("/streamchat blockuser add|remove|list — чёрный список ников");
-        Logger.sendInfoToPlayer("/twitch connect|disconnect|status — connect Twitch moderation OAuth");
+        Logger.sendInfoToPlayer("/twitch connect|disconnect|status — вход модератора Twitch");
+        Logger.sendInfoToPlayer("Numpad - — бан автора сообщения Twitch, на которое смотришь");
         Logger.sendInfoToPlayer("/streamchat help — эта справка");
         Logger.sendInfoToPlayer("Алиас: /minestream … (то же самое)");
         return 1;

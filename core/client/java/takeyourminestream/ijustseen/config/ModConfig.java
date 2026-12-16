@@ -32,30 +32,25 @@ public class ModConfig {
     }
 
     public static String getTWITCH_OAUTH_TOKEN() {
-        Object value = ConfigManager.getInstance().getConfigValue("twitchOAuthToken");
-        return value instanceof String s ? s : "";
+        return takeyourminestream.ijustseen.integration.twitch.TwitchTokenStore.getAccessToken();
     }
 
     public static void setTWITCH_OAUTH_TOKEN(String value) {
-        ConfigManager.getInstance().setConfigValue("twitchOAuthToken", value != null ? value.trim() : "");
+        takeyourminestream.ijustseen.integration.twitch.TwitchTokenStore.set(
+            value,
+            takeyourminestream.ijustseen.integration.twitch.TwitchTokenStore.getRefreshToken()
+        );
     }
 
     public static String getTWITCH_REFRESH_TOKEN() {
-        Object value = ConfigManager.getInstance().getConfigValue("twitchRefreshToken");
-        return value instanceof String s ? s : "";
+        return takeyourminestream.ijustseen.integration.twitch.TwitchTokenStore.getRefreshToken();
     }
 
     public static void setTWITCH_REFRESH_TOKEN(String value) {
-        ConfigManager.getInstance().setConfigValue("twitchRefreshToken", value != null ? value.trim() : "");
-    }
-
-    public static int getTWITCH_OAUTH_PORT() {
-        Object value = ConfigManager.getInstance().getConfigValue("twitchOAuthPort");
-        return value instanceof Number n ? n.intValue() : 17563;
-    }
-
-    public static void setTWITCH_OAUTH_PORT(int value) {
-        ConfigManager.getInstance().setConfigValue("twitchOAuthPort", value);
+        takeyourminestream.ijustseen.integration.twitch.TwitchTokenStore.set(
+            takeyourminestream.ijustseen.integration.twitch.TwitchTokenStore.getAccessToken(),
+            value
+        );
     }
 
     public static boolean isTWITCH_ENABLED() {

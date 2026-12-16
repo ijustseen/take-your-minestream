@@ -1,5 +1,6 @@
 package takeyourminestream.ijustseen.input;
 
+import takeyourminestream.ijustseen.integration.twitch.TwitchBanActions;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.option.KeyBinding;
@@ -19,6 +20,7 @@ public class KeyBindingManager {
     private KeyBinding openConfigScreenKeyBinding;
     private KeyBinding startAndStopMessagesKeyBinding;
     private KeyBinding openMessageHistoryKeyBinding;
+    private KeyBinding banAuthorKeyBinding;
 
     public KeyBindingManager(IChatConnectionManager chatConnectionManager, MessageSpawner messageSpawner) {
         this.chatConnectionManager = chatConnectionManager;
@@ -47,6 +49,13 @@ public class KeyBindingManager {
             KEY_CATEGORY
         ));
 
+        banAuthorKeyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.takeyourstreamchat.banauthor",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_KP_SUBTRACT,
+            KEY_CATEGORY
+        ));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openConfigScreenKeyBinding.wasPressed()) {
                 handleOpenConfigScreen();
@@ -56,6 +65,9 @@ public class KeyBindingManager {
             }
             while (openMessageHistoryKeyBinding.wasPressed()) {
                 handleOpenMessageHistory();
+            }
+            while (banAuthorKeyBinding.wasPressed()) {
+                TwitchBanActions.tryOpen();
             }
         });
     }

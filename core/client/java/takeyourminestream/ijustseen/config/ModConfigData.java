@@ -6,9 +6,6 @@ package takeyourminestream.ijustseen.config;
 public class ModConfigData {
     private String twitchChannelName = "ijustseen";
     private String twitchClientId = "";
-    private String twitchOAuthToken = "";
-    private String twitchRefreshToken = "";
-    private int twitchOAuthPort = 17563;
     /** Старый глобальный Simple/Pro; читается один раз и выбрасывается. */
     private String connectionMode;
     private boolean twitchEnabled = true;
@@ -115,9 +112,6 @@ public class ModConfigData {
     public int getMessageHistoryMaxSize() { return messageHistoryMaxSize; }
     public String getTwitchChannelName() { return twitchChannelName; }
     public String getTwitchClientId() { return twitchClientId != null ? twitchClientId : ""; }
-    public String getTwitchOAuthToken() { return twitchOAuthToken != null ? twitchOAuthToken : ""; }
-    public String getTwitchRefreshToken() { return twitchRefreshToken != null ? twitchRefreshToken : ""; }
-    public int getTwitchOAuthPort() { return twitchOAuthPort >= 1024 && twitchOAuthPort <= 65535 ? twitchOAuthPort : 17563; }
     public boolean isTwitchEnabled() { return twitchEnabled; }
     public boolean isYoutubeEnabled() { return youtubeEnabled; }
     public String getYoutubeChannel() { return youtubeChannel; }
@@ -205,12 +199,6 @@ public class ModConfigData {
     public void setTwitchClientId(String twitchClientId) {
         this.twitchClientId = sanitizeId(twitchClientId);
     }
-    public void setTwitchOAuthToken(String twitchOAuthToken) {
-        this.twitchOAuthToken = twitchOAuthToken != null ? twitchOAuthToken.trim() : "";
-    }
-    public void setTwitchRefreshToken(String twitchRefreshToken) {
-        this.twitchRefreshToken = twitchRefreshToken != null ? twitchRefreshToken.trim() : "";
-    }
     private static String sanitizeId(String raw) {
         if (raw == null) return "";
         String s = raw.trim();
@@ -218,9 +206,6 @@ public class ModConfigData {
             s = s.substring(1, s.length() - 1).trim();
         }
         return s.replaceAll("\\s+", "");
-    }
-    public void setTwitchOAuthPort(int twitchOAuthPort) {
-        this.twitchOAuthPort = (twitchOAuthPort >= 1024 && twitchOAuthPort <= 65535) ? twitchOAuthPort : 17563;
     }
 
     /** Один раз раскладывает старую строку Cookie на sessionid и tt-target-idc. */
